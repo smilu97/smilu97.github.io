@@ -1,83 +1,112 @@
 ---
-title: 같은 JDK 11인데 왜 OpenJ9에서만 Pinpoint Agent가 실행되지 않았을까?
-description: gRPC의 pick_first 오류를 따라가다가 Pinpoint Agent가 모듈을 만드는 코드를 고치게 된 이야기입니다.
-topic: Pinpoint APM · Java
+title: "OpenJ9에서만 사라진 pick_first를 쫓아가며"
+description: "JDK 11 HotSpot에서는 멀쩡하던 Pinpoint Agent가 OpenJ9에서만 gRPC 로드밸런서 정책을 못 찾은 이유와, ModuleLayer 전환 뒤 찾아온 중복 등록의 뒷이야기."
+topic: "Pinpoint APM · Java"
 date: 2026-12-19T17:20:05+09:00
+category: "기술"
 ---
 
-~~~plaintext
+```text
 java.lang.IllegalStateException: Could not find policy 'pick_first'.
-~~~
+```
 
-[이슈 #8890](https://github.com/pinpoint-apm/pinpoint/issues/8890)에 올라온 로그의 일부다. 뒤에는 `LoadBalancerRegistry`에 구현체를 등록했는지, 아니면 jar 안의 `META-INF/services/io.grpc.LoadBalancerProvider`에 구현체가 명시되어 있는지 확인하라는 친절한 설명까지 붙어 있었다.
+[Pinpoint 이슈 #8890](https://github.com/pinpoint-apm/pinpoint/issues/8890)에 올라온 예외는 얼핏 보면 단순한 의존성 누락처럼 보인다. Spring Boot 애플리케이션에 Pinpoint Agent 2.3.1을 붙였는데, gRPC가 기본 로드밸런싱 정책인 `pick_first`를 찾지 못해 기동에 실패했다. 이상한 점은 JVM을 바꿀 때 드러났다. 똑같은 JDK 11인데 HotSpot에서는 아무 일 없이 붙고, Eclipse OpenJ9(0.30.1 계열)에서만 `pick_first`가 감쪽같이 사라졌다.
 
-그런데 제보해 주신 분은 이걸 고치는 방법도 같이 알려 주셨다. OpenJ9을 쓰다가 HotSpot으로 바꾸면 된다고 한다. 둘 다 JDK 11이다.
+"OpenJ9의 클래스로더가 뭔가 다른가?" 하는 막연한 추측부터 시작했다가, 결국 OpenJDK와 OpenJ9의 `java.base` 소스 한 줄 차이까지 내려가고, 1년 가까이 지난 뒤에야 예상치 못한 후속 버그까지 마주하게 된 이야기다.
 
-## 애플리케이션을 어디까지 줄일 수 있을까
+## 최소 재현과 빈 ServiceLoader
 
-제보에 등장하는 것은 Spring Boot 애플리케이션이고, 사용한 Pinpoint 버전은 2.3.1이었다. 우선 다른 머신에서도 같은 현상이 발생하는지 확인했다. 그리고 핸들러가 딱 하나 있는 서버를 만들어서 여기에 Agent를 붙여 봤다. 이걸로도 재현이 됐다. 적어도 제보해 주신 분이 어떤 애플리케이션을 작성하셨는지 알아야만 풀 수 있는 문제는 아니었다.
+먼저 Spring Boot부터 떼어 냈다. 핸들러 하나만 달린 최소 서버에 똑같은 Pinpoint Agent를 `-javaagent`로 붙여 띄워 보니, OpenJ9에서는 그대로 `Could not find policy 'pick_first'`가 재현되었다. 애플리케이션 코드나 프레임워크의 클래스로더 계층과는 무관했다. 범인은 Agent 초기화와 모듈을 세우는 경로 안쪽에 있었다.
 
-두 환경에서 디버거로 따라가다 보니 꽤 앞쪽에서 이미 결과가 달랐다. `ServiceLoader`를 통해 서비스 구현체들을 조회한 결과가 OpenJ9에서만 비어 있었다. `pick_first`라는 이름으로 아무리 찾아봐야 나올 리가 없다.
+gRPC의 `LoadBalancerRegistry`는 `java.util.ServiceLoader`를 통해 `META-INF/services/io.grpc.LoadBalancerProvider`에 적힌 구현체를 불러온다. 에이전트 jar 안을 열어 보면 그 파일도, `pick_first` 구현 클래스도 제자리에 있다. 그런데 디버거를 걸어 확인해 보면 HotSpot에서는 구현체 목록이 정상적으로 돌아오고, OpenJ9에서는 `ServiceLoader`가 빈 결과를 돌려주었다.
 
-이때부터 궁금해진 건 **어떻게 하면 jar를 그대로 두고도 ServiceLoader가 아무것도 못 찾게 할 수 있을까**였다. 일단 Agent가 초기화 과정에서 뭔가를 잘못 건드렸을 것 같았다. 그게 뭔지는 몰랐다.
+## named module이 클래스패스 폴백을 닫는 순간
 
-## 파일이 있어도 구현체를 못 찾는 경우
+왜 같은 jar에서 `META-INF/services`조차 읽지 못할까. 답은 [JDK 11 `ServiceLoader` 명세](https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/util/ServiceLoader.html)와 구현에 있다(Java 9 이후 `ServiceLoader`의 탐색 구조 자체는 [Java 9+ ServiceLoader 정리 글](/posts/java9-service-loader/)에서도 따로 다룬 바 있다).
 
-예전에 [Java9 Service Loader](/posts/java9-service-loader/)라는 글에 jar 세 개로 예시를 만들어 정리해 둔 내용이 있다. 그 글 맨 마지막에, 파일에서 찾은 구현체가 이름 있는 모듈(named module)에 속해 있으면 무시한다는 얘기가 나온다. 그게 이 문제에서 꽤 중요했다.
+`ServiceLoader.load(Class, ClassLoader)`는 두 단계로 서비스 구현체를 찾는다. 먼저 모듈 시스템의 서비스 카탈로그를 훑는 `ModuleServicesLookupIterator`가 돌고, 그다음 클래스패스의 `META-INF/services/` 리소스를 읽는 `LazyClassPathLookupIterator`가 뒤따른다.
 
-[Java 11의 ServiceLoader 문서](https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/util/ServiceLoader.html)에서 `load(Class, ClassLoader)` 부분을 보면 모듈에서 먼저 구현체를 찾고, 그다음에 클래스 경로를 뒤진다. [두 번째 경로의 코드](https://github.com/openjdk/jdk11u/blob/b8cdf1ae18bb8301e289b827751a2e0aa9f3f50b/src/java.base/share/classes/java/util/ServiceLoader.java#L1225)를 보면 설정 파일에 적혀 있는 클래스를 읽어 놓고도 이름 있는 모듈의 클래스라면 건너뛴다.
+그런데 OpenJDK 11u(11.0.14.1+1 계열) [`ServiceLoader.java` 1225행](https://github.com/openjdk/jdk11u/blob/b8cdf1ae18bb8301e289b827751a2e0aa9f3f50b/src/java.base/share/classes/java/util/ServiceLoader.java#L1225)을 보면, 2단계 클래스패스 탐색 중에 로드된 클래스가 **named module** 소속이면 아예 건너뛰어 버린다.
 
-Pinpoint는 Agent가 사용하는 여러 jar에서 패키지와 서비스 정보를 읽어 `pinpoint.agent`라는 모듈 하나를 만들고 있었다. 그러니까 여기서 모듈 쪽 탐색에 실패해 버리면, 친절하게 에러 메시지에서 알려 준 파일이 있어도 두 번째 기회가 없다.
+Pinpoint Agent는 여러 에이전트 jar에서 패키지와 서비스 정보를 긁어모아 `pinpoint.agent`라는 이름의 named module로 묶어 올린다. 그 순간부터 Agent 안의 `LoadBalancerProvider` 구현체들은 모두 named module 소속이 된다. 1단계 모듈 탐색에서 놓치면 2단계 `META-INF/services` 폴백은 애초에 열리지 않는다. 결국 HotSpot과 OpenJ9의 승부는 1단계 모듈 탐색이 참조하는 `ServiceCatalog` 안에서 갈렸다.
 
-## 모듈에게 물어본 것과 클래스 로더에게 물어본 것
+## null과 bootLayer, 내부 API 한 줄의 갈림길
 
-당시 Agent가 사용하던 `jdk.internal.module.Modules.defineModule`을 따라가면 JDK 내부 구현으로 넘어간다. 제보에 나온 OpenJ9 버전과 같은 계열의 OpenJDK 11 소스를 놓고 보면 모듈 생성자의 첫 번째 인자가 다르다.
+당시 Pinpoint Agent는 Java 9 이상에서 모듈을 동적으로 정의할 때 공개 API 대신 JDK 내부 API인 `jdk.internal.module.Modules.defineModule`을 호출하고 있었다. 이 메서드 안쪽 구현을 두 런타임에서 나란히 펼쳐 보면 단 한 줄이 다르다.
 
-~~~java
-// OpenJDK 11.0.14.1+1, System.java
-return new Module(null, loader, descriptor, uri);
+- OpenJDK 11.0.14.1+1 [`System.java#L2148-L2152`](https://github.com/openjdk/jdk11u/blob/b8cdf1ae18bb8301e289b827751a2e0aa9f3f50b/src/java.base/share/classes/java/lang/System.java#L2148-L2152):
+  `new Module(null, loader, descriptor, uri)` → 생성된 `Module`의 `layer`가 `null`이다.
+- Eclipse OpenJ9 0.30.1 [`Access.java#L301-L303`](https://github.com/eclipse-openj9/openj9/blob/9dccbe076db9055f4020bae78513f52c02572ba4/jcl/src/java.base/share/classes/java/lang/Access.java#L301-L303):
+  `new Module(System.bootLayer, cl, md, uri)` → 생성된 `Module`의 `layer`가 `System.bootLayer`다.
 
-// OpenJ9 0.30.1, Access.java
-return new Module(System.bootLayer, cl, md, uri);
-~~~
+이 한 줄의 차이가 Pinpoint의 [`ModuleSupport`](https://github.com/pinpoint-apm/pinpoint/blob/b69d23517222fbb4848fce59e63dcc2c04e97d96/bootstraps/bootstrap-java9/src/main/java/com/navercorp/pinpoint/bootstrap/java9/module/ModuleSupport.java#L217-L225)가 허용된 서비스 구현체를 `addProvides`로 등록할 때 결정적인 분기를 만든다. OpenJDK [`Modules.java#L137-L159`](https://github.com/openjdk/jdk11u/blob/b8cdf1ae18bb8301e289b827751a2e0aa9f3f50b/src/java.base/share/classes/jdk/internal/module/Modules.java#L137-L159)의 `addProvides`는 모듈에 `layer`가 붙어 있는지에 따라 기록 장소를 갈라 태운다.
 
-[OpenJDK의 System.java](https://github.com/openjdk/jdk11u/blob/b8cdf1ae18bb8301e289b827751a2e0aa9f3f50b/src/java.base/share/classes/java/lang/System.java#L2148-L2152)와 [OpenJ9의 Access.java](https://github.com/eclipse-openj9/openj9/blob/9dccbe076db9055f4020bae78513f52c02572ba4/jcl/src/java.base/share/classes/java/lang/Access.java#L301-L303)에서 가져왔다. 이 인자가 모듈이 속한 `ModuleLayer`다.
+- `layer == null`이면 → 그 모듈을 로드한 `ClassLoader`의 `ServiceCatalog`에 등록한다.
+- `layer != null`이면 → 그 `ModuleLayer`의 `ServiceCatalog`에 등록한다.
 
-왜 하필 이게 문제가 될까? 당시에는 Agent가 허용한 구현체를 [따로 등록하는 코드](https://github.com/pinpoint-apm/pinpoint/blob/b69d23517222fbb4848fce59e63dcc2c04e97d96/bootstraps/bootstrap-java9/src/main/java/com/navercorp/pinpoint/bootstrap/java9/module/ModuleSupport.java#L217-L225)도 있었다. [OpenJDK 11의 등록 코드](https://github.com/openjdk/jdk11u/blob/b8cdf1ae18bb8301e289b827751a2e0aa9f3f50b/src/java.base/share/classes/jdk/internal/module/Modules.java#L137-L159)를 Agent 전용 클래스 로더의 경우로 좁혀 읽으면 다음과 같다.
+이제 조회 쪽([`ServiceLoader.java#L1025-L1058`](https://github.com/openjdk/jdk11u/blob/b8cdf1ae18bb8301e289b827751a2e0aa9f3f50b/src/java.base/share/classes/java/util/ServiceLoader.java#L1025-L1058))을 따라가면 퍼즐이 딱 맞아떨어진다. `ServiceLoader`는 인자로 받은 Agent 전용 `ClassLoader`의 자체 `ServiceCatalog`를 뒤지고, 거기에 더해 ClassLoaderValue(CLV)로 그 `ClassLoader`에 역방향 매핑된 `ModuleLayer`들의 `ServiceCatalog`를 뒤진다.
 
-- 레이어가 없으면 클래스 로더의 서비스 목록에 등록한다.
-- 레이어가 있으면 그 레이어의 서비스 목록에 등록한다.
+```text
+[HotSpot: new Module(null, agentCL, ...)]
+  addProvides() -> layer == null -> agentCL의 ServiceCatalog에 기록
+  ServiceLoader(agentCL)         -> agentCL의 ServiceCatalog 조회 -> 발견!
 
-[조회하는 쪽](https://github.com/openjdk/jdk11u/blob/b8cdf1ae18bb8301e289b827751a2e0aa9f3f50b/src/java.base/share/classes/java/util/ServiceLoader.java#L1025-L1058)은 클래스 로더에서 출발한다. 로더 자신의 목록을 보고, 그 로더에 연결된 레이어들을 찾아서 목록을 더 가져온다.
+[OpenJ9: new Module(System.bootLayer, agentCL, ...)]
+  addProvides() -> layer == bootLayer -> bootLayer의 ServiceCatalog에 기록
+  ServiceLoader(agentCL)              -> agentCL 카탈로그 + agentCL에 매핑된 layer만 조회
+                                      -> agentCL <-> bootLayer 역방향 매핑 없음 -> 미발견!
+```
 
-여기서 모듈에게 어느 레이어에 속해 있느냐고 물었을 때 부트 레이어라고 답하는 것과, 거꾸로 Agent 클래스 로더에서 출발했을 때 그 레이어를 찾을 수 있는 것은 별개의 문제다. 모듈을 하나 직접 생성했다고 해서 반대 방향의 연결까지 만들어지는 건 아니다. 당시에는 이 차이 때문에 등록해 놓은 구현체를 찾아가지 못한 것으로 판단했다. OpenJ9에서 일반적인 서비스 로딩이 안 된다는 얘기는 아니다.
+OpenJ9에서는 `pick_first` 구현체가 `System.bootLayer`의 서비스 카탈로그에 고이 적혀 있었지만, 정작 Agent 전용 `ClassLoader`에는 `bootLayer`로의 역방향 매핑이 없었으니 `ServiceLoader`가 영원히 그 서랍을 열어 보지 못한 셈이다.
 
-## 꼭 내부 API로 만들어야 하나
+여기서 오해하지 말아야 할 사실이 있다. 이건 OpenJ9의 일반적인 `ServiceLoader` 결함이 아니다. 공개 API가 아닌 내부 API `Modules.defineModule`로 `Module`을 직접 찍어 냈기 때문에, 런타임마다 달랐던 내부 생성자 인자(`null` vs `System.bootLayer`)에 코드가 노출된 결과였다.
 
-[첫 PR #8903](https://github.com/pinpoint-apm/pinpoint/pull/8903) 설명을 다시 읽어 보니 Agent 클래스 로더를 부트 레이어에 직접 연결하면 어떨까 하는 얘기가 있다. 그런데 [실제로 병합한 코드](https://github.com/pinpoint-apm/pinpoint/pull/8903/files)는 `InternalModules.defineModule` 안에서 새 레이어를 만든다. 부트 레이어를 부모로 두고, Agent 모듈 하나만 찾을 수 있는 `SingleModuleFinder`를 만들었다.
+## 공개 API로 옮겨 적은 뒤, 1년 만에 드러난 중복
 
-이렇게 해 놓고 보니 이제 이 코드를 굳이 JDK 내부 API를 호출하기 위한 클래스에 둘 이유가 없었다. [PR #8976](https://github.com/pinpoint-apm/pinpoint/pull/8976/files)에서 내부 API를 감싼 메서드는 원래대로 돌리고 Agent 모듈을 만드는 `ModuleBuilder`가 직접 레이어를 구성하도록 했다. 두 번째 diff에서 첫 번째 수정이 도로 사라져 보이는 이유다.
+이슈 댓글에서는 한때 `bootLayer`와 연결하는 우회도 논의되었지만, 실제 수정은 표준 [`ModuleLayer`](https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/lang/ModuleLayer.html)를 정식으로 세우는 쪽으로 방향을 잡았고, 결과적으로 세 차례의 PR을 거치며 정리되었다.
 
-~~~java
+첫 단계인 [PR #8903](https://github.com/pinpoint-apm/pinpoint/pull/8903)([변경 내역](https://github.com/pinpoint-apm/pinpoint/pull/8903/files))에서는 `InternalModules.defineModule` 안쪽에서 `ModuleLayer.boot()`를 부모로 삼고 `SingleModuleFinder`로 Agent 단일 모듈을 해석해 새 `ModuleLayer`를 정의하도록 바꾸었다. 동시에 `JarFileAnalyzer`가 `Providers`의 서비스 패키지도 `ModuleDescriptor` 패키지 집합에 포함하도록 손보았다. `ModuleLayer.defineModules`를 타면 새 레이어와 Agent `ClassLoader` 사이의 역방향 매핑이 표준 경로대로 맺어지므로, HotSpot이든 OpenJ9이든 같은 카탈로그를 보게 된다([해결 확인 댓글](https://github.com/pinpoint-apm/pinpoint/issues/8890#issuecomment-1165362454)).
+
+두 번째 단계인 [PR #8976](https://github.com/pinpoint-apm/pinpoint/pull/8976/files)에서는 아예 `InternalModules.defineModule`을 원래 내부 API 래퍼로 되돌리고, 공개 API 호출을 [`ModuleBuilder`](https://github.com/pinpoint-apm/pinpoint/blob/b69d23517222fbb4848fce59e63dcc2c04e97d96/bootstraps/bootstrap-java9/src/main/java/com/navercorp/pinpoint/bootstrap/java9/module/ModuleBuilder.java#L59-L94) 안으로 끌어올렸다.
+
+```java
+// bootstraps/bootstrap-java9/.../ModuleBuilder.java (PR #8976)
 ModuleLayer parent = ModuleLayer.boot();
+
 ModuleFinder before = new SingleModuleFinder(moduleDescriptor, uri);
-Configuration cf = parent.configuration()
-    .resolve(before, ModuleFinder.of(), Set.of(moduleName));
+Configuration cf = parent.configuration().resolve(before, ModuleFinder.of(), Set.of(moduleName));
 
-ModuleLayer moduleLayer = ModuleLayer
-    .defineModules(cf, List.of(parent), name -> classLoader)
-    .layer();
+ModuleLayer moduleLayer = ModuleLayer.defineModules(cf, List.of(parent), name -> classLoader).layer();
 Optional<Module> oModule = moduleLayer.findModule(moduleName);
-~~~
+```
 
-[ModuleBuilder의 해당 부분](https://github.com/pinpoint-apm/pinpoint/blob/b69d23517222fbb4848fce59e63dcc2c04e97d96/bootstraps/bootstrap-java9/src/main/java/com/navercorp/pinpoint/bootstrap/java9/module/ModuleBuilder.java#L59-L94)을 줄바꿈만 조금 바꿔 가져왔다. [ModuleLayer.defineModules](https://docs.oracle.com/en/java/javase/11/docs/api/java.base/java/lang/ModuleLayer.html)에 이미 쓰고 있던 클래스 로더를 지정할 수 있다. 모듈을 못 찾았을 때는 패키지와 서비스 제공자 정보를 로그에 남기고 실패하도록 했다. 이걸로 내부 API를 걷어낸 범위는 Agent 모듈을 정의하는 경로다.
+모듈이 레이어에서 발견되지 않으면 `moduleDescriptor`의 패키지 목록과 서비스 제공자 목록을 로그에 남긴 뒤 `IllegalStateException`으로 실패하도록 진단 정보도 보강했다. 다만 내부 API 제거 범위는 어디까지나 **Agent 모듈을 정의하는 이 경로에 한정**된다는 점은 분명히 해 두어야 한다. `bootstrap-java9-internal`의 `InternalModules.getUnnamedModule()`이나 `loadModule()`처럼 다른 용도의 내부 API 호출까지 Pinpoint 전체에서 한꺼번에 사라진 것은 아니다.
 
-## 하나라도 나오면 해결일까
+2.5.0 릴리스와 함께 [이슈도 일단락된 것처럼 보였다](https://github.com/pinpoint-apm/pinpoint/issues/8890#issuecomment-1278777220). 반전은 그 뒤에 찾아왔다. `ModuleLayer.defineModules`로 넘어온 환경에서 `ServiceLoader`가 **같은 서비스 제공자를 두 번씩 반환한다**는 [후속 제보](https://github.com/pinpoint-apm/pinpoint/issues/8890#issuecomment-1521243835)가 올라온 것이다.
 
-[당시 이슈에 해결됐다고 남긴 댓글](https://github.com/pinpoint-apm/pinpoint/issues/8890#issuecomment-1165362454)과 [2.5.0에서 해결됐다는 댓글](https://github.com/pinpoint-apm/pinpoint/issues/8890#issuecomment-1278777220)이 있다. 그런데 그 아래 [내가 한참 뒤에 단 댓글](https://github.com/pinpoint-apm/pinpoint/issues/8890#issuecomment-1521243835)을 보면 이번엔 구현체가 중복으로 나온다고 적혀 있다.
+원인을 열어 보니 꽤 허탈할 만큼 명쾌했다. `ModuleBuilder`가 `ModuleDescriptor.Builder.provides(...)`로 서비스 선언을 채워 `ModuleLayer.defineModules`를 호출하면, 표준 모듈 레이어 자체가 이미 그 제공자들을 레이어의 `ServiceCatalog`에 올려 둔다. 그런데 `ModuleSupport` 안에는 과거 `Modules.defineModule` 시절에 쓰던 수동 등록 코드(`allowedProviders` 목록을 순회하며 `agentModule.addProvides(...)`를 호출하던 루프)가 그대로 남아 있었다. 레이어가 한 번 등록하고, `ModuleSupport`가 같은 레이어에 또 한 번 얹은 셈이다.
 
-레이어를 만들 때 이미 모듈 기술자에 `provides`를 넣었는데, 별도로 구현체를 등록하던 코드가 여전히 남아 있었다. 이듬해 [PR #9897](https://github.com/pinpoint-apm/pinpoint/pull/9897/files)에서 수동 등록을 제거하고 `Java9ClassLoader`에 모듈 이름을 받는 `findClass`를 구현했다. [2.5.x에도 반영했다](https://github.com/pinpoint-apm/pinpoint/pull/9902/files).
+[PR #9897](https://github.com/pinpoint-apm/pinpoint/pull/9897/files)(및 2.5.x 백포트 [PR #9902](https://github.com/pinpoint-apm/pinpoint/pull/9902/files))에서 이 수동 등록과 `allowedProviders` 목록을 완전히 덜어 냈다. 이때 마지막 조각 하나가 더 필요했다. 수동 등록 없이 모듈 레이어의 표준 경로로 서비스 구현체를 로딩할 때 `ServiceLoader`는 `ClassLoader.findClass(String moduleName, String name)`를 호출한다. 기존 `Java9ClassLoader`에는 리소스용 `findResource(moduleName, name)`만 있고 클래스용 2-인자 `findClass`가 구현되어 있지 않았다. 그래서 `ModuleSupport`가 모듈 이름에 `classLoader.getName()`을 넘기고, `Java9ClassLoader`에 아래 오버라이드를 추가해 비로소 표준 경로만으로 깔끔하게 닫혔다.
 
-지금 이 문제의 회귀 테스트를 만든다면 같은 Agent와 작은 서버를 두 런타임에 붙이고, 우선 `pick_first`로 채널을 만들 수 있는지 볼 것 같다. 그다음에는 발견한 구현체의 클래스 이름을 **중복을 없애기 전에** 비교해 볼 것이다. 미리 Set에 담아 버리면 두 번째 문제는 테스트를 통과한다.
+```java
+// bootstraps/bootstrap-java9/.../Java9ClassLoader.java (PR #9897)
+@Override
+protected Class<?> findClass(String moduleName, String name) {
+    if (getName().equals(moduleName)) {
+        try {
+            return this.findClass(name);
+        } catch (ClassNotFoundException e) {
+            return null;
+        }
+    }
+    return null;
+}
+```
 
-오류는 gRPC에서 났는데, 결국 수정한 곳은 gRPC가 뜨기도 전에 모듈을 만드는 코드였다. 지금도 이 이슈를 기억하는 이유다.
+## Set으로 덮기 전에 리스트로 확인해야 할 것
+
+이 사건이 남긴 가장 실용적인 교훈은 회귀 테스트를 짜는 방식에 있다. OpenJ9과 HotSpot 양쪽 런타임에 똑같은 최소 서버와 Pinpoint Agent를 올려 검증할 때, 확인해야 할 조건은 두 가지다.
+
+첫째는 물론 `pick_first` 로드밸런서 정책을 찾아 gRPC 채널을 정상 생성할 수 있는지다. 둘째가 놓치기 쉬운 대목이다. `ServiceLoader`로 발견된 구현체 클래스 이름 목록을 두 런타임에서 비교할 때, **절대 `Set`으로 변환해 중복을 지운 뒤 비교하지 말고 원본 리스트 상태 그대로 비교해야 한다.** `Set`으로 감싸는 순간 PR #9897이 잡아낸 중복 반환 회귀는 테스트를 유유히 통과해 버린다.
+
+내부 API 한 줄의 차이에서 시작한 추적이 공개 `ModuleLayer` API 전환을 거쳐, 과거의 임시 방편을 걷어 내고 `Java9ClassLoader`의 빠진 메서드까지 채우는 데 꼬박 세 번의 PR이 들었다. 런타임 내부 구현에 기대고 있던 코드를 표준 명세 위로 올려놓을 때는, 새로 붙인 표준 경로와 예전에 남겨 둔 수동 보완 코드가 서로 겹치지 않는지까지 끝까지 확인해야 진짜 마무리가 된다.

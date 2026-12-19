@@ -73,8 +73,14 @@ h1, h2, h3 { line-height: 1.35; letter-spacing: -.04em; text-wrap: balance; }
 .toc a { display: block; text-wrap: pretty; }
 .prose { grid-column: 1; grid-row: 1; min-width: 0; font-size: 1.1rem; line-height: 1.87; color: #2b3039; }
 .prose h2 { color: var(--ink); font-size: clamp(1.4rem, 3vw, 1.72rem); margin: 3rem 0 1rem; }
-.prose p, .prose ol { margin: 0 0 1.35rem; }
-.prose ol { padding-left: 1.45rem; }
+.prose p, .prose ol, .prose ul { margin: 0 0 1.35rem; }
+.prose ol, .prose ul { padding-left: 1.45rem; }
+.prose blockquote { margin: 1.5rem 0; padding: .2rem 0 .2rem 1.1rem; border-left: 3px solid var(--accent); color: var(--muted); }
+.prose blockquote p:last-child { margin-bottom: 0; }
+.prose hr { border: 0; border-top: 1px solid var(--line); margin: 2.5rem 0; }
+.prose table { display: block; width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border-collapse: collapse; margin: 1.75rem 0; font-size: .92rem; line-height: 1.6; }
+.prose th, .prose td { padding: .6rem .85rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.prose th { font-weight: 650; color: var(--ink); border-bottom: 1.5px solid var(--ink); white-space: nowrap; }
 .prose li + li { margin-top: .7rem; }
 .prose li::marker { color: var(--accent); font-weight: 650; }
 .prose code { font: .86em/1.75 var(--mono); letter-spacing: normal; }
@@ -108,10 +114,7 @@ h1, h2, h3 { line-height: 1.35; letter-spacing: -.04em; text-wrap: balance; }
   .work-item { grid-template-columns: 1fr; gap: .4rem; }
   .article-header { padding-block: 2.5rem 1.5rem; }
   .article-deck, .prose { font-size: 1.03rem; }
-  .prose pre { padding: 1rem; white-space: normal; }
-  .astro-code .line { display: block; white-space: pre-wrap; padding-left: 2ch; text-indent: -2ch; }
-  .astro-code[data-language="text"] .line { text-wrap: balance; }
-  .astro-code[data-language="text"] .line + .line { margin-top: .7rem; }
+  .prose pre { padding: 1rem; overflow-x: auto; -webkit-overflow-scrolling: touch; font-size: .88rem; }
   .prose .flow ol { grid-template-columns: 1fr; gap: .55rem; border-left: 2px solid var(--accent); padding-left: 1rem; }
   .prose .flow li { border: 0; padding: 0; }
 }
