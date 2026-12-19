@@ -1,0 +1,36 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../../components/Layout.astro';
+
+export async function getStaticPaths() {
+  return (await getCollection('posts')).map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+const { title, description, topic, date } = post.data;
+const published = date.toISOString().slice(0, 10);
+---
+<Layout title={`${title} · 김영진`} description={description} article date={date}>
+  <article class="article">
+    <header class="article-header">
+      <a class="back" href="/#writing">← 대표 글</a>
+      <p class="eyebrow">{topic} <span aria-hidden="true">/</span> <time datetime={published}>{published}</time></p>
+      <h1>{title}</h1>
+      <p class="article-deck">{description}</p>
+    </header>
+    <div class="article-grid">
+      <aside class="toc">
+        <nav aria-label="글 목차">
+          <h2>목차</h2>
+          <ul>
+            {headings.filter(({ depth }) => depth === 2).map(({ slug, text }) => (
+              <li><a href={`#${slug}`}>{text}</a></li>
+            ))}
+          </ul>
+        </nav>
+      </aside>
+      <div class="prose"><Content /></div>
+    </div>
+  </article>
+</Layout>

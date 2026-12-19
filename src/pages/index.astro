@@ -1,0 +1,59 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../components/Layout.astro';
+
+const posts = (await getCollection('posts')).sort((a, b) => a.data.order - b.data.order);
+---
+<Layout title="김영진 Youngjin Kim · Backend & Platform Engineer" description="Pinpoint APM과 팩트립의 개발·운영 경험을 바탕으로 스트림, 실시간 조회, 매장 쿠폰의 성공 조건을 설명합니다.">
+  <section class="hero" aria-labelledby="intro">
+    <div>
+      <p class="eyebrow">Backend &amp; Platform Engineer</p>
+      <h1 id="intro">김영진 <span>Youngjin Kim</span></h1>
+      <p class="hero-copy">APM의 실시간 데이터 경로와<br class="desktop-break" /> 매장에서 쓰이는 서비스의 백엔드를 만들고 운영합니다.</p>
+    </div>
+    <figure class="hero-figure">
+      <figcaption>PINPOINT · 실시간 조회 경로</figcaption>
+      <div class="signal-flow" aria-label="Web에서 Redis Pub/Sub을 통해 Collector에 요청하고, Collector는 Agent와 gRPC로 통신합니다.">
+        <span>Web</span><i aria-hidden="true"></i><span class="signal-node">Redis <small>Pub/Sub</small></span>
+        <i aria-hidden="true"></i><span>Collector</span><i aria-hidden="true"></i><span>Agent</span>
+      </div>
+    </figure>
+  </section>
+
+  <section id="writing" class="writing" aria-labelledby="writing-title">
+    <h2 id="writing-title">대표 글</h2>
+    <div class="post-grid">
+      {posts.map(({ id, data }) => (
+        <article class="post-card">
+          <p class="eyebrow">{data.topic}</p>
+          <h3><a href={`/posts/${id}/`}>{data.title} <span aria-hidden="true">↗</span></a></h3>
+          <p>{data.description}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section id="work" class="work" aria-labelledby="work-title">
+    <h2 id="work-title">이력과 프로젝트</h2>
+    <div class="work-item">
+      <p class="work-period">2024.05 — 현재</p>
+      <div>
+        <h3>Bluefrog <span>제품팀</span></h3>
+        <p>팩트립의 오프라인 매장 혜택과 지역 스탬프 투어를 위한 백엔드, 앱, 관리자 도구, 인프라를 개발하고 운영합니다.</p>
+        <p><a href="/posts/coupon-redemption/">매장 쿠폰 사용 설계 사례 <span aria-hidden="true">↗</span></a></p>
+      </div>
+    </div>
+    <div class="work-item">
+      <p class="work-period">2021.12 — 2024.05</p>
+      <div>
+        <h3>NAVER <span>Cloud Native Platform</span></h3>
+        <p>오픈소스 APM인 Pinpoint를 개발하고 운영했습니다. gRPC 스트림의 메모리 증가 원인을 다루고, 실시간 조회의 Web–Collector 통신을 Redis Pub/Sub으로 전환하는 데 기여했습니다.</p>
+        <p class="work-links">
+          <a href="/posts/pinpoint-grpc-memory/">gRPC 메모리 분석 <span aria-hidden="true">↗</span></a>
+          <a href="/posts/pinpoint-redis-realtime/">실시간 조회 전환 <span aria-hidden="true">↗</span></a>
+          <a href="https://github.com/pinpoint-apm/pinpoint/pull/10209">채널 모듈 PR <span aria-hidden="true">↗</span></a>
+        </p>
+      </div>
+    </div>
+  </section>
+</Layout>
