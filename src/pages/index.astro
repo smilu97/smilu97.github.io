@@ -1,9 +1,14 @@
 ---
-import { getCollection } from 'astro:content';
+import { existsSync } from 'node:fs';
+import { getPosts } from '../posts';
 import Layout from '../components/Layout.astro';
+import featured from '../featured-posts.json';
 
-const posts = (await getCollection('posts', ({ data }) => data.category === '기술' && data.order !== undefined))
-  .sort((a, b) => a.data.order! - b.data.order!);
+const tech = (await getPosts()).filter(({ data }) => data.category === '기술');
+const byId = new Map(tech.map(post => [post.id, post]));
+const posts = [...new Set([...featured, ...byId.keys()])]
+  .flatMap(id => byId.get(id) ?? [])
+  .slice(0, 3);
 ---
 <Layout title="김영진 Youngjin Kim · APM과 오프라인 서비스 개발" description="김영진의 오픈소스 APM(애플리케이션 성능 모니터링) Pinpoint와 오프라인 매장 서비스 팩트립 개발·운영 이야기입니다.">
   <section class="intro" aria-labelledby="intro">
@@ -29,7 +34,7 @@ const posts = (await getCollection('posts', ({ data }) => data.category === '기
       <article class="entry">
         <h3><a href={`/posts/${id}/`}>{data.title}</a></h3>
         <p>{data.description}</p>
-        <img src={`/${id}.svg`} alt="" width="168" height="104" />
+        {existsSync(`public/${id}.svg`) && <img src={`/${id}.svg`} alt="" width="168" height="104" />}
       </article>
     ))}
   </section>

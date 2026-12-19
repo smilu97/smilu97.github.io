@@ -5,6 +5,18 @@ import test from 'node:test';
 const read = path => readFileSync(`dist/${path}`, 'utf8');
 const links = html => [...html.matchAll(/<h2><a href="(\/posts\/[^"]+)"/g)].map(match => match[1]);
 
+test('the homepage renders the saved selection in order, with Redis first', () => {
+  const saved = JSON.parse(readFileSync('src/featured-posts.json', 'utf8'));
+  assert.equal(saved[0], 'pinpoint-redis-realtime');
+  assert.equal(new Set(saved).size, 3);
+  const html = read('index.html');
+  const section = html.match(/<section id="writing".*?<\/section>/s)[0];
+  const featured = [...section.matchAll(/<h3><a href="(\/posts\/[^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(featured, saved.map(id => `/posts/${id}/`));
+  const measurement = process.env.PUBLIC_GA4_MEASUREMENT_ID?.trim();
+  assert.equal(html.includes('googletagmanager.com/gtag/js'), /^G-[A-Z0-9]+$/.test(measurement ?? ''));
+});
+
 test('the archive, categories, feed and sitemap cover every post', () => {
   const posts = readdirSync('src/content/posts').filter(name => name.endsWith('.md'))
     .map(name => `/posts/${name.slice(0, -3)}/`);

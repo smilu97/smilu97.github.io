@@ -1,0 +1,5 @@
+[
+  "pinpoint-redis-realtime",
+  "pinpoint-grpc-memory",
+  "coupon-redemption"
+]

@@ -3,25 +3,93 @@ name: Deploy GitHub Pages
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: '17 3 * * *'
+      timezone: Asia/Seoul
   workflow_dispatch:
+    inputs:
+      refresh_featured:
+        description: Refresh featured posts from GA4
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
 concurrency:
   group: github-pages
+  queue: max
 
 jobs:
-  build:
+  rank:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.refresh_featured)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      changed: ${{ steps.publish.outputs.changed }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          ref: main
+      - id: previous
+        run: |
+          if git log -1 --format=%B -- src/featured-posts.json | grep -Fxq "Featured-Run: ${GITHUB_RUN_ID}"; then
+            echo 'committed=true' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v6
+        if: steps.previous.outputs.committed != 'true' && vars.PUBLIC_GA4_MEASUREMENT_ID != ''
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+        if: steps.previous.outputs.committed != 'true' && vars.PUBLIC_GA4_MEASUREMENT_ID != ''
+      - run: node scripts/update-featured.ts
+        if: steps.previous.outputs.committed != 'true' && vars.PUBLIC_GA4_MEASUREMENT_ID != ''
+        env:
+          GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID }}
+          GA4_SERVICE_ACCOUNT_JSON: ${{ secrets.GA4_SERVICE_ACCOUNT_JSON }}
+      - id: publish
+        env:
+          ALREADY_COMMITTED: ${{ steps.previous.outputs.committed }}
+        run: |
+          selection=src/featured-posts.json
+          marker="Featured-Run: ${GITHUB_RUN_ID}"
+          if [ "$ALREADY_COMMITTED" = true ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          elif ! git diff --quiet -- "$selection"; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add -- "$selection"
+            git commit -m 'Update featured posts' -m "$marker"
+            git push origin HEAD:refs/heads/main
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+  build:
+    needs: rank
+    if: >-
+      ${{ !cancelled() && github.ref == 'refs/heads/main' &&
+          (needs.rank.result == 'skipped' || needs.rank.outputs.changed == 'true') }}
+    runs-on: ubuntu-latest
+    env:
+      PUBLIC_GA4_MEASUREMENT_ID: ${{ vars.PUBLIC_GA4_MEASUREMENT_ID }}
+    outputs:
+      revision: ${{ steps.revision.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+      - id: revision
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-node@v6
         with:
           node-version: 24
           cache: npm
       - run: npm ci
       - run: npm run build
+      - run: node --test tests/*.test.*
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist
@@ -29,11 +97,22 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
+      - id: current
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_REVISION: ${{ needs.build.outputs.revision }}
+        run: |
+          main="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq .object.sha)"
+          if [ "$main" = "$BUILD_REVISION" ]; then
+            echo 'current=true' >> "$GITHUB_OUTPUT"
+          fi
       - uses: actions/deploy-pages@v4
         id: deployment
+        if: steps.current.outputs.current == 'true'

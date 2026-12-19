@@ -10,10 +10,21 @@ interface Props {
 }
 const { title, description, article, date } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const measurementId = import.meta.env.PUBLIC_GA4_MEASUREMENT_ID?.trim();
+const analytics = /^G-[A-Z0-9]+$/.test(measurementId ?? '') ? measurementId : undefined;
 ---
 <!doctype html>
 <html lang="ko">
   <head>
+    {analytics && <>
+      <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${analytics}`}></script>
+      <script define:vars={{ analytics }}>
+        window.dataLayer = window.dataLayer || [];
+        function gtag() { window.dataLayer.push(arguments); }
+        gtag('js', new Date());
+        gtag('config', analytics);
+      </script>
+    </>}
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light" />
