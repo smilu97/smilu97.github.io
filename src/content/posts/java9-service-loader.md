@@ -118,3 +118,5 @@ ModuleServiceLookupIterator는 ServiceCatalog라는 객체들에서 ServiceProvi
 ServiceLoader가 수행될 때 ClassLoader.getResources 를 이용해서 META-INF/services/org.sample.a.DBClient 파일(예시를 기준으로)을 읽어들인다.
 
 이 과정에서 발견된 ServiceProvider들은 해당 클래스가 속한 모듈이 named 모듈일 경우 무시한다. 핀포인트 내부에서의 경우 모두 pinpoint.module 모듈 안에 존재하기 때문에 무조건 named 모듈에 속하게 되어 모두 무시된다.
+
+<p class="related">관련 글 · <a href="/posts/pinpoint-openj9/">같은 JDK 11인데 왜 OpenJ9에서만 Pinpoint Agent가 실행되지 않았을까?</a></p>
