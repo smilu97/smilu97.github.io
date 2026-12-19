@@ -27,7 +27,7 @@ Pinpoint에서 현재 실행 중인 스레드 개수를 열어 보면, Web은 �
 
 ## 응답 구독이 닫히는 조건
 
-Pub/Sub은 잠시 연결이 끊긴 소비자에게 메시지를 나중에 재전달해 주지 않습니다. Web은 요청을 발행하기 전에 응답 구독을 준비하고, 요청 ID를 기준으로 결과를 연결해야 합니다. 그리고 응답이 오지 않았을 때는 Web이 기다릴 시간을 직접 정해야 합니다. 코드로 수명 순서를 줄이면 다음과 같습니다.
+Pub/Sub은 잠시 연결이 끊긴 소비자에게 메시지를 나중에 재전달해 주지 않습니다. [Redis 전달 보장 문서](https://redis.io/docs/latest/develop/pubsub/#delivery-semantics) Web은 요청을 발행하기 전에 응답 구독을 준비하고, 요청 ID를 기준으로 결과를 연결해야 합니다. 그리고 응답이 오지 않았을 때는 Web이 기다릴 시간을 직접 정해야 합니다. 코드로 수명 순서를 줄이면 다음과 같습니다.
 
 ```java
 Subscription reply = replyChannel.subscribe(consumerFor(requestId));
