@@ -64,15 +64,7 @@ channelWatermark = maxTimestampSeen - outOfOrderness - 1ms
 
 다중 입력 채널이 합류하는 다운스트림 연산자에서는 [`StatusWatermarkValve.java`](https://github.com/apache/flink/blob/release-1.14.2/flink-streaming-java/src/main/java/org/apache/flink/streaming/runtime/watermarkstatus/StatusWatermarkValve.java)가 활성(active) 상태인 입력 채널 워터마크들의 최솟값(`min`)을 연산자 워터마크로 선택한다. 빠른 채널 기준으로 윈도를 먼저 닫으면 느린 채널의 정상 데이터가 지연 데이터로 분류되기 때문이다.
 
-```text
-Channel A (active) : wm = 11.999s ──┐
-                                    ├──▶ min(active) = 4.999s  (B가 막고 있음)
-Channel B (active) : wm =  4.999s ──┘
-
-Channel A (active) : wm = 11.999s ──┐
-                                    ├──▶ min(active) = 11.999s (B 제외 후 전진)
-Channel B (IDLE)   : (excluded)   ──┘
-```
+![Channel B가 active 상태로 남아 연산자 워터마크를 4.999초에 묶어 두는 경우와 IDLE로 제외되어 11.999초로 전진하는 경우를 비교한 도식](/images/diagrams/flink-event-time-idleness.webp)
 
 어느 한 채널에 입력이 끊기면 그 채널 워터마크가 고정되어 다른 채널에 최신 데이터가 계속 들어와도 전체 연산자 워터마크가 전진하지 못한다. `withIdleness()`는 지정 시간 동안 새 레코드가 없는 채널을 유휴(`IDLE`)로 전환해 `StatusWatermarkValve`의 `min` 계산에서 제외함으로써 워터마크 정체를 해소한다.
 

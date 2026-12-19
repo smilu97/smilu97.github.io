@@ -14,18 +14,7 @@ Pinpoint의 Flink 집계 Job을 HBase 2 클라이언트로 전환하던 시점([
 
 Flink에서 Job 취소 후 이전 Job의 클래스가 GC되려면 해당 `UserCodeClassLoader`로 이어지는 강참조 경로가 모두 끊어져야 한다([Apache Flink 클래스 로딩 디버깅 문서](https://nightlies.apache.org/flink/flink-docs-stable/docs/ops/debugging/debugging_classloading/)).
 
-```text
-[살아 있는 백그라운드 스레드 (GC Root)]
-        │
-        ▼
-[실행기 큐 / 주기 작업 인스턴스]
-        │
-        ▼
-[작업 클래스 / HBase 클라이언트 클래스]
-        │
-        ▼
-[Job UserCodeClassLoader] ──▶ 이전 Job이 로드한 클래스와 static 필드 전체
-```
+![살아 있는 백그라운드 스레드(GC Root)가 실행기 큐와 HBase 클라이언트 클래스를 거쳐 이전 Job UserCodeClassLoader와 static 필드 전체를 붙잡는 참조 사슬 도식](/images/diagrams/flink-job-classloader-leak.webp)
 
 라이브러리 내부의 백그라운드 워커나 타이머가 데몬 스레드(`daemon = true`)로 생성되어 있더라도 Flink에서는 안전하지 않다. 데몬 스레드는 JVM 프로세스 종료 시에만 정리되며, TaskManager JVM이 살아 있는 동안은 계속 GC 루트로 남는다. 살아 있는 스레드가 실행기 작업 객체나 콜백을 참조하면 해당 클래스와 `UserCodeClassLoader`, 이전 배포본의 클래스·static 필드 전체가 힙과 메타스페이스에 잔존한다.
 
