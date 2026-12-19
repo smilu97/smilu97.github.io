@@ -1,5 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
+import { publishedDate } from '../../posts';
 import Layout from '../../components/Layout.astro';
 
 export async function getStaticPaths() {
@@ -8,30 +9,31 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content, headings } = await render(post);
-const { title, description, topic, date } = post.data;
-const published = date.toISOString().slice(0, 10);
+const { title, description, topic, date, sourceId, category } = post.data;
+const sections = headings.filter(({ depth }) => depth === 2);
 ---
 <Layout title={`${title} · 김영진`} description={description} article date={date}>
   <article class="article">
     <header class="article-header">
-      <p class="byline">{topic} <time datetime={published}>{published.replaceAll('-', '. ')}</time></p>
+      <p class="byline">{topic} <time datetime={date.toISOString()}>{publishedDate(date)}</time></p>
       <h1>{title}</h1>
       <p class="article-deck">{description}</p>
     </header>
     <div class="article-grid">
-      <aside class="toc">
+      {sections.length > 0 && <aside class="toc">
         <nav aria-label="글 목차">
           <h2>목차</h2>
           <ul>
-            {headings.filter(({ depth }) => depth === 2).map(({ slug, text }) => (
+            {sections.map(({ slug, text }) => (
               <li><a href={`#${slug}`}>{text}</a></li>
             ))}
           </ul>
         </nav>
-      </aside>
+      </aside>}
       <div class="prose">
         <Content />
-        <a class="back" href="/#writing">← 글 목록</a>
+        {sourceId && <p class="source">티스토리 원문 · smilu97.tistory.com/{sourceId}</p>}
+        <a class="back" href={category === '일상' ? '/posts/daily/' : '/posts/tech/'}>← {category} 글 목록</a>
       </div>
     </div>
   </article>

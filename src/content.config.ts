@@ -9,7 +9,9 @@ const posts = defineCollection({
     description: z.string(),
     topic: z.string(),
     date: z.coerce.date(),
-    order: z.number().int().positive(),
+    category: z.enum(['기술', '일상']).default('기술'),
+    order: z.number().int().positive().optional(),
+    sourceId: z.number().int().positive().optional(),
   }),
 });
 

@@ -27,7 +27,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     {date && <meta property="article:published_time" content={date.toISOString()} />}
     <meta name="twitter:card" content="summary" />
     <link rel="canonical" href={canonical.href} />
-    <link rel="alternate" type="application/rss+xml" title="김영진 기술 블로그" href="/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title="김영진 블로그" href="/rss.xml" />
     <title>{title}</title>
   </head>
   <body>
@@ -40,7 +40,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
         smilu97
       </a>
       <nav aria-label="주 메뉴">
-        <a href="/#writing">글</a>
+        <a href="/posts/">전체 글</a>
+        <a href="/posts/daily/">일상</a>
         <a href="/#work">이력</a>
         <a href="https://github.com/smilu97">GitHub <span aria-hidden="true">↗</span></a>
       </nav>
@@ -48,8 +49,8 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <main id="main" class="shell" tabindex="-1"><slot /></main>
     <footer class="shell site-footer">
       <span>김영진 · Youngjin Kim</span>
-      <nav aria-label="외부 채널">
-        <a href="https://smilu97.tistory.com/">Tistory <span aria-hidden="true">↗</span></a>
+      <nav aria-label="글과 구독">
+        <a href="/posts/">전체 글</a>
         <a href="/rss.xml">RSS</a>
       </nav>
     </footer>

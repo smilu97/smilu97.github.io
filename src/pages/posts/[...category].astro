@@ -1,0 +1,30 @@
+---
+import Layout from '../../components/Layout.astro';
+import { categories, getPosts, publishedDate } from '../../posts';
+
+export function getStaticPaths() {
+  return categories.map(current => ({ params: { category: current.slug }, props: { current } }));
+}
+
+const { current } = Astro.props;
+const posts = await getPosts();
+---
+<Layout title={`${current.name} 글 · 김영진`} description={`김영진의 ${current.name} 글을 최신순으로 모았습니다.`}>
+  <section class="archive">
+    <div class="section-heading">
+      <h1>글 목록</h1>
+      <nav aria-label="글 분류">
+        {categories.map(({ name, path }) => (
+          <a href={path} aria-current={current.path === path ? 'page' : undefined}>{name}</a>
+        ))}
+      </nav>
+    </div>
+    {posts.filter(({ data }) => current.name === '전체' || data.category === current.name).map(({ id, data }) => (
+      <article class="listing">
+        <p class="byline">{data.topic}<time datetime={data.date.toISOString()}>{publishedDate(data.date)}</time></p>
+        <h2><a href={`/posts/${id}/`}>{data.title}</a></h2>
+        <p>{data.description}</p>
+      </article>
+    ))}
+  </section>
+</Layout>
