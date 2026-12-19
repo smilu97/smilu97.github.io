@@ -16,7 +16,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
     <meta name="description" content={description} />
     <meta name="author" content="Youngjin Kim" />
     <meta property="og:title" content={title} />
@@ -33,7 +33,12 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <body>
     <a class="skip" href="#main">본문으로 건너뛰기</a>
     <header class="shell site-header">
-      <a class="brand" href="/"><span aria-hidden="true" class="brand-mark"></span> smilu97</a>
+      <a class="brand" href="/">
+        <svg aria-hidden="true" viewBox="0 0 34 26" width="34" height="26" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round">
+          <path d="M0 16h6l5-12 6 18 6-18 4 12h7" />
+        </svg>
+        smilu97
+      </a>
       <nav aria-label="주 메뉴">
         <a href="/#writing">글</a>
         <a href="/#work">이력</a>
@@ -42,7 +47,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     </header>
     <main id="main" class="shell" tabindex="-1"><slot /></main>
     <footer class="shell site-footer">
-      <span>김영진 <span class="footer-divider">/</span> Youngjin Kim</span>
+      <span>김영진 · Youngjin Kim</span>
       <nav aria-label="외부 채널">
         <a href="https://smilu97.tistory.com/">Tistory <span aria-hidden="true">↗</span></a>
         <a href="/rss.xml">RSS</a>

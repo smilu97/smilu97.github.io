@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 104" fill="white" stroke="#223861" stroke-width="1.5" stroke-linejoin="round">
+  <defs>
+    <path id="ticket" d="M-54-28H54v20a8 8 0 0 0 0 16v20H-54V8a8 8 0 0 0 0-16Z"/>
+  </defs>
+  <g transform="translate(87 55) rotate(12)" fill="#dbe6ff">
+    <use href="#ticket"/>
+    <path d="M27-28v56" stroke-dasharray="4 3"/>
+  </g>
+  <g transform="translate(79 49) rotate(-17)">
+    <use href="#ticket"/>
+    <path d="M23-28v56" stroke-dasharray="4 3"/>
+    <path d="M30-17v34m3-34v34m6-34v34m3-34V5m0 2v10"/>
+    <path d="M36-17v34" stroke-width="3"/>
+    <circle cx="-15" cy="0" r="19" fill="#467bff"/>
+    <g stroke="white" stroke-width="2.5" fill="none">
+      <path d="M-22 9-8-9"/>
+      <circle cx="-21.5" cy="-6.5" r="3.3"/>
+      <circle cx="-8.5" cy="6.5" r="3.3"/>
+    </g>
+  </g>
+</svg>

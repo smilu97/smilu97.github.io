@@ -14,8 +14,7 @@ const published = date.toISOString().slice(0, 10);
 <Layout title={`${title} · 김영진`} description={description} article date={date}>
   <article class="article">
     <header class="article-header">
-      <a class="back" href="/#writing">← 대표 글</a>
-      <p class="eyebrow">{topic} <span aria-hidden="true">/</span> <time datetime={published}>{published}</time></p>
+      <p class="byline">{topic} <time datetime={published}>{published.replaceAll('-', '. ')}</time></p>
       <h1>{title}</h1>
       <p class="article-deck">{description}</p>
     </header>
@@ -30,7 +29,10 @@ const published = date.toISOString().slice(0, 10);
           </ul>
         </nav>
       </aside>
-      <div class="prose"><Content /></div>
+      <div class="prose">
+        <Content />
+        <a class="back" href="/#writing">← 글 목록</a>
+      </div>
     </div>
   </article>
 </Layout>

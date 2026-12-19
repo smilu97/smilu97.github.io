@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 104" fill="white" stroke="#223861" stroke-width="1.4" stroke-linejoin="round">
+  <defs>
+    <g id="block">
+      <path d="M0 0l18-9 18 9v11l-18 9-18-9Z"/>
+      <path d="M18 9l18-9v11l-18 9Z" fill="#dbe6ff"/>
+      <path d="M0 0l18 9"/>
+    </g>
+  </defs>
+  <path d="M9 61l72 36 79-40-72-36Z" fill="#f6f9ff" stroke="#c0cfec" stroke-dasharray="3 3"/>
+  <use href="#block" x="23" y="57"/>
+  <use href="#block" x="23" y="46"/>
+  <use href="#block" x="65" y="78"/>
+  <use href="#block" x="65" y="67"/>
+  <use href="#block" x="65" y="56"/>
+  <use href="#block" x="107" y="57"/>
+  <use href="#block" x="107" y="46"/>
+  <use href="#block" x="107" y="35"/>
+  <use href="#block" x="107" y="24"/>
+  <path d="M107 13l18-9 18 9v11l-18 9-18-9Z" fill="#467bff"/>
+  <path d="M125 22l18-9v11l-18 9Z" fill="#2756c8"/>
+  <path d="M107 13l18 9 18-9-18-9Z" fill="#87acff"/>
+  <path d="M23 46V35l18-9 18 9v11m-36-11 18 9 18-9M41 44v11M65 56V45l18-9 18 9v11m-36-11 18 9 18-9M83 54v11" stroke-dasharray="3 3" stroke="#5678af" fill="none"/>
+</svg>
