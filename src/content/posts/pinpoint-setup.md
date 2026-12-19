@@ -90,3 +90,5 @@ pinpoint 레포를 클론받아서 quickstart/testapp과 pinpoint 프로젝트�
 이름의 느낌으로 보건데, pinpoint-web은 hbase에서 로그들을 읽어서 HTTP로 뿌려주는 앱이고 collector는 다수의 agent들에게 받은 log들을 hbase에 반영해주는 것 같다.
 
 어찌저찌해서 HDFS, ZooKeeper, HBase, pinpoint-collector, pinpoint-web 순으로 실행시킨 후에 모니터링할 어플리케이션들을 빌드한 agent와 붙여서 실행시키고 나면, 8080포트에서 시각화된 로그들을 구경해볼 수 있다.
+
+<p class="related">이전 당시 ZooKeeper와 HBase 설치 참고 글 두 곳은 접속이 어려워 <a href="https://formulae.brew.sh/formula/zookeeper">Homebrew의 ZooKeeper 설치 안내</a>와 <a href="https://hbase.apache.org/1.4/book.html">HBase 1.4 공식 문서</a>를 덧붙인다.</p>
