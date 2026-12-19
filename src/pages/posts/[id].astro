@@ -33,8 +33,38 @@ const sections = headings.filter(({ depth }) => depth === 2);
       <div class="prose">
         <Content />
         {sourceId && <p class="source">티스토리 원문 · smilu97.tistory.com/{sourceId}</p>}
+        <section class="post-comments" aria-labelledby="comments-heading">
+          <h2 id="comments-heading">댓글</h2>
+          <div class="giscus"></div>
+          <script
+            is:inline
+            src="https://giscus.app/client.js"
+            data-repo="smilu97/smilu97.github.io"
+            data-repo-id="R_kgDOWZX5WQ"
+            data-category="Announcements"
+            data-category-id="DIC_kwDOWZX5Wc4DN13t"
+            data-mapping="pathname"
+            data-strict="1"
+            data-reactions-enabled="1"
+            data-theme="light"
+            data-lang="ko"
+            data-loading="lazy"
+            crossorigin="anonymous"
+            async
+          ></script>
+          <noscript><p>댓글을 보려면 JavaScript를 켜 주세요.</p></noscript>
+        </section>
         <a class="back" href={category === '일상' ? '/posts/daily/' : '/posts/tech/'}>← {category} 글 목록</a>
       </div>
     </div>
   </article>
 </Layout>
+
+<style>
+  .post-comments {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+  .post-comments h2 { margin-top: 0; }
+</style>
