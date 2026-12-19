@@ -11,13 +11,7 @@ Pinpoint에서 실시간 활성 스레드 차트를 띄우거나 스레드 덤�
 
 여러 PR을 거쳐 이 구조를 두 구간으로 분리했다. Web과 Collector 사이는 Redis로 분리하고, Collector와 Agent 사이의 명령 실행은 gRPC로 통일하는 방향이다. 이 과정에서 단계적 활성화 전략, 비지속 Pub/Sub 위의 요청-응답 수명 관리, 취소 전파의 경계, 공통 채널 추상화와 전송 의미론 차이를 순서대로 정리해야 했다.
 
-```text
-[기존]
-Browser --(WebSocket/HTTP)--> Web <--(직접 클러스터 연결)--> Collector <--(Thrift / gRPC)--> Agent
-
-[전환 후]
-Browser --(WebSocket/HTTP)--> Web <--(Redis Pub/Sub / Channel)--> Collector <--(gRPC)--> Agent
-```
+![Web과 Collector 간 직접 클러스터 연결 및 Thrift·gRPC 혼용 구조에서 Redis Pub/Sub 채널과 gRPC 전용 경로로 전환한 아키텍처 비교](/images/diagrams/pinpoint-redis-realtime.webp)
 
 ## 직접 연결에서 Redis Pub/Sub 경로로의 단계적 도입
 

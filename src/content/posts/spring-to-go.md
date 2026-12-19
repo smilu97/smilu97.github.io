@@ -20,10 +20,7 @@ Kotlin과 Spring Boot는 비즈니스 규칙이 복잡하고 변경이 잦은 �
 
 노드 드레인(drain)과 리밸런싱 시에는 가용성을 유지하기 위해 새 Pod가 `Ready` 상태가 된 뒤 기존 Pod를 종료한다. 전체 교체 시간은 다음 세 구간으로 나뉜다.
 
-```text
-[1. 스케줄링]                  [2. 기동]                     [3. 준비 확인]
-노드 선택 + 이미지 풀/준비  ──▶ 컨테이너 시작 + 앱 초기화  ──▶ readiness probe 통과 → 첫 정상 응답
-```
+![Kubernetes 노드 교체 시 스케줄링, 컨테이너 기동 및 앱 초기화, readiness probe 통과로 이어지는 3단계 파이프라인](/images/diagrams/spring-to-go-coldstart.webp)
 
 애플리케이션 런타임과 프레임워크의 영향은 2번(초기화)과 3번([`readiness probe`](https://kubernetes.io/docs/concepts/workloads/pods/probes/) 통과) 구간에 직접 나타난다. 컨테이너 시작 후 빈 초기화와 준비 통과가 길어질수록 노드 교체 완료 시간도 늘어난다.
 

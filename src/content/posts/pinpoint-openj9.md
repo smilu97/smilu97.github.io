@@ -44,16 +44,7 @@ OpenJDK 11u(11.0.14.1+1 계열) [`ServiceLoader.java` 1225행](https://github.co
 
 조회 측([`ServiceLoader.java#L1025-L1058`](https://github.com/openjdk/jdk11u/blob/b8cdf1ae18bb8301e289b827751a2e0aa9f3f50b/src/java.base/share/classes/java/util/ServiceLoader.java#L1025-L1058))은 인자로 받은 Agent 전용 `ClassLoader`의 자체 `ServiceCatalog`와, `ClassLoaderValue`(CLV)로 그 `ClassLoader`에 역방향 매핑된 `ModuleLayer`들의 `ServiceCatalog`만 탐색한다.
 
-```text
-[HotSpot: new Module(null, agentCL, ...)]
-  addProvides() -> layer == null -> agentCL의 ServiceCatalog에 기록
-  ServiceLoader(agentCL)         -> agentCL의 ServiceCatalog 조회 -> 발견!
-
-[OpenJ9: new Module(System.bootLayer, agentCL, ...)]
-  addProvides() -> layer == bootLayer -> bootLayer의 ServiceCatalog에 기록
-  ServiceLoader(agentCL)              -> agentCL 카탈로그 + agentCL에 매핑된 layer만 조회
-                                      -> agentCL <-> bootLayer 역방향 매핑 없음 -> 미발견!
-```
+![HotSpot과 OpenJ9의 Modules.defineModule 내부 구현 차이로 ServiceCatalog 등록 위치와 ServiceLoader 조회 경로가 달라져 pick_first가 누락되는 비교 도식](/images/diagrams/pinpoint-openj9-modulelayer.webp)
 
 OpenJ9에서는 `pick_first` 구현체가 `System.bootLayer`의 `ServiceCatalog`에 등록되었지만, Agent 전용 `ClassLoader`에는 `bootLayer`로의 역방향 매핑이 없어 `ServiceLoader`가 해당 카탈로그를 조회하지 못했다. 이는 OpenJ9의 `ServiceLoader` 버그가 아니라, 내부 API `Modules.defineModule`에 의존하면서 런타임마다 다른 내부 생성자 인자(`null` 대 `System.bootLayer`)에 노출된 결과였다.
 

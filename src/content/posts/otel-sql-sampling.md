@@ -44,19 +44,7 @@ OpenTelemetry의 표준 샘플러 조합인 `ParentBased(TraceIDRatioBased(rate)
 
 서비스 내부에서 실행되는 SQL은 실행 맥락에 따라 세 경로로 구분할 수 있다.
 
-```text
-[경로 A] 무맥락 백그라운드 폴링 / 기동 시 초기화
-  (부모 없음, context.Background())
-  └── gorm.Query (Client)               ──▶ 독립 루트 스팬: 수집 가치 낮음 (Drop)
-
-[경로 B] 사용자 HTTP API 요청
-  GET /reservations/:id (Server, Root)  ──▶ ParentBased(Ratio) 결정
-  └── gorm.Row (Client, Child)          ──▶ 부모 결정 그대로 따름 (보존)
-
-[경로 C] 추적이 필요한 명시적 백그라운드 작업
-  job.reconcile_payments (Internal, Root) ──▶ ParentBased(Ratio) 결정
-  └── gorm.Update (Client, Child)         ──▶ 부모 결정 그대로 따름 (보존)
-```
+![부모 스팬이 없는 경로 A의 백그라운드 SQL은 드롭하고 부모가 있는 경로 B의 HTTP 요청 및 경로 C의 명시적 작업 하위 SQL은 보존하는 샘플링 비교 도식](/images/diagrams/otel-sql-sampling.webp)
 
 경로 A와 경로 B·C를 가르는 기준은 SQL 내용이 아니라 부모 스팬(Parent Span)의 유무다. HTTP 요청 중 실행되는 SQL은 `GET /reservations/:id` 서버 스팬의 하위로 기록된다. 결제 정산처럼 추적이 필요한 배치 작업이라면 루프 시작 시 `tracer.Start(ctx, "job.reconcile_payments")`로 명시적 작업 루트 스팬을 열고 그 `ctx`를 DB 호출에 전달하면 된다. 반면 부모 스팬 없이 `context.Background()`에서 곧바로 생성되는 `gorm.*` 클라이언트 스팬은 요청이나 명명된 작업 맥락이 없는 단독 파편이다.
 

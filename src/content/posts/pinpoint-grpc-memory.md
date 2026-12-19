@@ -15,23 +15,7 @@ Pinpoint Collector에서 gRPC 관련 힙 메모리 증가를 추적할 때 모�
 
 Pinpoint Collector의 Agent 수신부(`grpcAgentReceiver`)는 `agentServiceList`로 세 서비스를 한 gRPC 서버에 올린다. 에이전트 정보와 생존 확인을 처리하는 `AgentService`, SQL·API·문자열 메타데이터를 받는 `MetadataService`, 양방향 명령 스트림을 유지하는 `GrpcCommandService`다. 같은 서버 위에서 동작하므로 힙이 증가할 때 먼저 이 수신부를 점검하게 되지만, 실제 경로는 둘로 나뉜다.
 
-```text
-[경로 1: 송신 버퍼 적체 — #9264 / PR #9266]
-Agent --(PPing)--> AgentService.pingSession()
-                         |
-                         v  responseObserver.onNext(replay)  (비동기 적재)
-                   gRPC 송신 대기열  <-- 상대가 읽지 못하면 PPing 무한 적체
-
-[경로 2: 종료 콜백 거부 — #9323 / PR #9324]
-Agent --(스트림 종료)--> GrpcCommandService.handleCommand()
-                         |
-                         v  onComplete / ContextCloser 제출
-                   공유 serverExecutor (호출 작업으로 포화)
-                         |
-                         X  RejectedExecutionException -> 콜백 유실
-                         v
-                   종료된 연결 컨텍스트 영구 잔존 (재발행 없음)
-```
+![PPing 송신 버퍼 적체 경로(경로 1)와 공유 실행기 포화로 인한 onComplete 종료 콜백 거부 경로(경로 2)를 비교한 Pinpoint Collector 힙 증가 도식](/images/diagrams/pinpoint-grpc-memory.webp)
 
 첫 번째 경로는 백프레셔 신호를 확인하지 않고 계속 응답을 밀어 넣어 발생하고, 두 번째 경로는 한 번만 발행되는 종료 정리 이벤트가 큐 포화로 유실되어 발생한다.
 
