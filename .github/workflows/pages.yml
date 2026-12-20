@@ -49,7 +49,9 @@ jobs:
         if: steps.previous.outputs.committed != 'true' && vars.PUBLIC_GA4_MEASUREMENT_ID != ''
         env:
           GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID }}
-          GA4_SERVICE_ACCOUNT_JSON: ${{ secrets.GA4_SERVICE_ACCOUNT_JSON }}
+          GA4_OAUTH_CLIENT_ID: ${{ secrets.GA4_OAUTH_CLIENT_ID }}
+          GA4_OAUTH_CLIENT_SECRET: ${{ secrets.GA4_OAUTH_CLIENT_SECRET }}
+          GA4_OAUTH_REFRESH_TOKEN: ${{ secrets.GA4_OAUTH_REFRESH_TOKEN }}
       - id: publish
         env:
           ALREADY_COMMITTED: ${{ steps.previous.outputs.committed }}

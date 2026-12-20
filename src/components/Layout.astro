@@ -60,9 +60,11 @@ const analytics = /^G-[A-Z0-9]+$/.test(measurementId ?? '') ? measurementId : un
     <main id="main" class="shell" tabindex="-1"><slot /></main>
     <footer class="shell site-footer">
       <span>김영진 · Youngjin Kim</span>
-      <nav aria-label="글과 구독">
+      <nav aria-label="글, 구독 및 사이트 안내">
         <a href="/posts/">전체 글</a>
         <a href="/rss.xml">RSS</a>
+        <a href="/privacy/">개인정보처리방침</a>
+        <a href="/terms/">이용 안내</a>
       </nav>
     </footer>
   </body>

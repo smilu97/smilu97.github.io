@@ -5,14 +5,14 @@
 ## 개인 GA4 연결
 
 1. 개인 Google Analytics 계정에서 보고 시간대가 **대한민국 (Asia/Seoul)** 인 GA4 속성을 만들고 `https://smilu97.github.io` 웹 데이터 스트림을 추가합니다.
-2. 개인 Google Cloud 프로젝트에서 Google Analytics Data API(`analyticsdata.googleapis.com`)를 활성화합니다. 전용 서비스 계정을 만들고 해당 GA4 속성의 **속성 액세스 관리**에서 서비스 계정 이메일에 **뷰어** 권한을 부여합니다. 서비스 계정 JSON 키를 발급합니다.
+2. 개인 Google Cloud 프로젝트에서 Google Analytics Data API(`analyticsdata.googleapis.com`)를 활성화하고 OAuth 동의 화면을 프로덕션으로 게시합니다. 데스크톱 OAuth 클라이언트를 만들고 GA4 속성에 액세스할 수 있는 본인 계정으로 `https://www.googleapis.com/auth/analytics.readonly` 권한에 동의해 오프라인 리프레시 토큰을 발급받습니다.
 3. GitHub 저장소의 **Settings → Secrets and variables → Actions**에 다음을 등록합니다.
    - **Variables**의 `PUBLIC_GA4_MEASUREMENT_ID`에 웹 스트림의 공개 측정 ID(`G-…`).
    - **Secrets**의 `GA4_PROPERTY_ID`에 GA4 속성의 숫자 ID.
-   - **Secrets**의 `GA4_SERVICE_ACCOUNT_JSON`에 서비스 계정 키 JSON 전체.
+   - **Secrets**의 `GA4_OAUTH_CLIENT_ID`, `GA4_OAUTH_CLIENT_SECRET`, `GA4_OAUTH_REFRESH_TOKEN`에 각각 OAuth 클라이언트 ID, 클라이언트 보안 비밀, 리프레시 토큰.
 4. **Actions → Deploy GitHub Pages → Run workflow**에서 `main`을 선택하고 `Refresh featured posts from GA4`를 끈 채 실행합니다. 배포 후 GA4 실시간 보고서에서 방문 수집을 확인합니다. 집계 데이터가 쌓이면 같은 입력을 켜고 실행해 순위를 갱신할 수 있습니다.
 
-GA4 표준 기능과 공개 GitHub 저장소의 표준 러너를 사용합니다. 스케줄은 매일 한국시간 오전 3시 17분입니다. 한 번의 배치 요청으로 세 기간을 조회하며 순서가 달라질 때만 글 ID를 커밋하고 배포합니다. 키와 집계값은 집계 프로세스에서만 사용합니다. GitHub는 공개 저장소가 60일간 비활성 상태일 때 예약 실행을 중지할 수 있습니다.
+GA4 표준 기능과 공개 GitHub 저장소의 표준 러너를 사용합니다. 스케줄은 매일 한국시간 오전 3시 17분입니다. 세 기간을 조회하며 순서가 달라질 때만 글 ID를 커밋하고 배포합니다. OAuth 자격 증명과 집계값은 집계 프로세스에서만 사용합니다. GitHub는 공개 저장소가 60일간 비활성 상태일 때 예약 실행을 중지할 수 있습니다.
 
 ## 선정 기준
 
