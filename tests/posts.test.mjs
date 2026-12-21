@@ -191,9 +191,17 @@ test('the homepage intro focuses on engineering interests and #work renders expe
     '#work education entries should be in reverse chronological order',
   );
 
+  // #work must contain only two top-level groups: 경력 and 학력 (no standalone 수상 및 활동 group).
+  const groupTitles = [...workSection.matchAll(/<h3 class="work-group-title">([\s\S]*?)<\/h3>/g)].map((m) =>
+    stripTags(m[1]),
+  );
+  assert.deepEqual(groupTitles, ['경력', '학력'], '#work should render only 경력 and 학력 work-groups');
+
+  const workGroups = workSection.split('<div class="work-group">').slice(1);
+  assert.equal(workGroups.length, 2, 'Expected exactly 2 work-group blocks in #work');
+
   // Each experience item should have at most one link pointing to its work archive page.
-  const experienceGroup = workSection.match(/<div class="work-group">[\s\S]*?<\/div>\s*<div class="work-group">/)?.[0];
-  assert.ok(experienceGroup, '#work missing experience work-group');
+  const experienceGroup = workGroups[0];
   const experienceItems = [...experienceGroup.matchAll(/<div class="work-item">[\s\S]*?<\/div>\s*<\/div>/g)].map(
     (m) => m[0],
   );
@@ -228,9 +236,44 @@ test('the homepage intro focuses on engineering interests and #work renders expe
     assert.ok(!workSection.includes(oldHref), `#work should not contain scattered link ${oldHref}`);
   }
 
-  // Verified external links on the 4 approved award items only.
-  const awardItems = [...workSection.matchAll(/<li class="award-item">[\s\S]*?<\/li>/g)].map((m) => m[0]);
-  assert.equal(awardItems.length, 6, 'Expected 6 award items in #work');
+  // All 6 award/activity items must be nested inside Hanyang University under 학력 (above 서울고등학교).
+  const educationGroup = workGroups[1];
+  const educationItems = educationGroup.split('<div class="work-item">').slice(1);
+  assert.equal(educationItems.length, 2, 'Expected 2 education items in #work');
+
+  const hanyangItem = educationItems[0];
+  const seoulHighItem = educationItems[1];
+  assert.ok(hanyangItem.includes('2016.03 — 2022.02'), 'First education item should be Hanyang University');
+  assert.ok(hanyangItem.includes('한양대학교'), 'First education item should include 한양대학교');
+  assert.ok(seoulHighItem.includes('2013.03 — 2016.02'), 'Second education item should be Seoul High School');
+  assert.ok(seoulHighItem.includes('서울고등학교'), 'Second education item should include 서울고등학교');
+
+  const hanyangSublist = hanyangItem.match(/<div class="work-sublist">[\s\S]*?<\/ul>\s*<\/div>/)?.[0];
+  assert.ok(hanyangSublist, 'Hanyang University item should contain .work-sublist');
+  assert.ok(
+    hanyangSublist.includes('<h5 class="work-sublist-title">수상 및 활동</h5>'),
+    'Hanyang University sublist should include 수상 및 활동 label',
+  );
+  assert.ok(
+    hanyangItem.indexOf('컴퓨터소프트웨어학과 학사 졸업') < hanyangItem.indexOf('<div class="work-sublist">'),
+    'Awards sublist should appear below Hanyang University degree summary',
+  );
+  assert.equal(
+    [...seoulHighItem.matchAll(/<li class="award-item">/g)].length,
+    0,
+    'Seoul High School item should not contain award items',
+  );
+
+  // Verified external links on the 4 approved award items only, all nested under Hanyang University.
+  const allAwardItems = [...workSection.matchAll(/<li class="award-item">[\s\S]*?<\/li>/g)].map((m) => m[0]);
+  const awardItems = [...hanyangSublist.matchAll(/<li class="award-item">[\s\S]*?<\/li>/g)].map((m) => m[0]);
+  assert.equal(allAwardItems.length, 6, 'Expected 6 award items total in #work');
+  assert.equal(awardItems.length, 6, 'Expected all 6 award items inside Hanyang University sublist');
+  assert.ok(
+    workText.indexOf('한양대학교') < workText.indexOf('현대모비스 알고리즘 경진대회') &&
+      workText.indexOf('Beginners 부문 1등') < workText.indexOf('서울고등학교'),
+    'All 6 awards should appear between 한양대학교 and 서울고등학교',
+  );
   const extractAnchors = (fragment) =>
     [...fragment.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map((m) => ({
       href: (m[1].match(/\bhref="([^"]+)"/)?.[1] ?? null)?.replace(/&amp;/g, '&') ?? null,
