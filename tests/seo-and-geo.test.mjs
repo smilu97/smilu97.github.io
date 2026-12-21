@@ -165,8 +165,14 @@ test('homepage and static policy pages have valid JSON-LD, canonical, OG and Twi
   assert.equal(website.url, `${SITE}/`);
   assert.ok(person, 'Home page missing Person JSON-LD');
   assert.equal(person.url, `${SITE}/`);
+  assert.equal(person.email, 'mailto:smilup2244@gmail.com');
   assert.ok(person.alternateName.includes('smilu97'));
-  assert.deepEqual(person.sameAs, ['https://github.com/smilu97', 'https://smilu97.tistory.com']);
+  assert.deepEqual(person.sameAs, [
+    'https://github.com/smilu97',
+    'https://www.linkedin.com/in/%EC%98%81%EC%A7%84-%EA%B9%80-301144136/',
+    'https://twitter.com/smilu97',
+    'https://smilu97.tistory.com',
+  ]);
   assert.deepEqual(person.alumniOf, [
     { '@type': 'Organization', name: 'NAVER' },
     { '@type': 'CollegeOrUniversity', name: '한양대학교' },
@@ -297,7 +303,13 @@ test('every post has a markdown endpoint, alternate link, OG image, JSON-LD, and
     assert.equal(article.inLanguage, 'ko-KR');
     assert.equal(article.url, canonical);
     assert.equal(article.image, `${SITE}/og/${post.slug}.png`);
-    assert.deepEqual(article.author.sameAs, ['https://github.com/smilu97', 'https://smilu97.tistory.com']);
+    assert.equal(article.author.email, 'mailto:smilup2244@gmail.com');
+    assert.deepEqual(article.author.sameAs, [
+      'https://github.com/smilu97',
+      'https://www.linkedin.com/in/%EC%98%81%EC%A7%84-%EA%B9%80-301144136/',
+      'https://twitter.com/smilu97',
+      'https://smilu97.tistory.com',
+    ]);
     assert.ok(Array.isArray(article.keywords) && article.keywords.length > 0);
     assert.ok(article.publisher?.name);
 

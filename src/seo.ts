@@ -1,4 +1,5 @@
 import type { CollectionEntry } from 'astro:content';
+import { AUTHOR_EMAIL_HREF, SOCIAL_SAME_AS } from './data/contact';
 
 export type PostEntry = CollectionEntry<'posts'>;
 
@@ -8,8 +9,9 @@ export const SITE_DESCRIPTION =
   '대규모 시스템의 성능 관측(APM·관측성)과 오프라인 서비스 백엔드·인프라를 다루는 소프트웨어 엔지니어 김영진의 기술 블로그와 이력입니다.';
 export const AUTHOR_NAME = '김영진';
 export const AUTHOR_ALT_NAMES = ['Youngjin Kim', 'smilu97'] as const;
+export const AUTHOR_EMAIL = AUTHOR_EMAIL_HREF;
 export const AUTHOR_SAME_AS = [
-  'https://github.com/smilu97',
+  ...SOCIAL_SAME_AS,
   'https://smilu97.tistory.com',
 ] as const;
 export const AUTHOR_KNOWS_ABOUT = [
@@ -237,6 +239,7 @@ export function personJsonLd() {
     name: AUTHOR_NAME,
     alternateName: [...AUTHOR_ALT_NAMES],
     url: `${SITE_URL}/`,
+    email: AUTHOR_EMAIL,
     sameAs: [...AUTHOR_SAME_AS],
     jobTitle: 'Backend & Infrastructure Engineer',
     worksFor: {
@@ -311,6 +314,7 @@ export function articleJsonLd(post: PostEntry) {
       name: AUTHOR_NAME,
       alternateName: [...AUTHOR_ALT_NAMES],
       url: `${SITE_URL}/`,
+      email: AUTHOR_EMAIL,
       sameAs: [...AUTHOR_SAME_AS],
     },
     publisher: {

@@ -1,6 +1,7 @@
 ---
 import '@fontsource-variable/inter/wght.css';
 import '../styles/site.css';
+import { CONTACT_LINKS } from '../data/contact';
 import { SITE_NAME, postOgImagePath, serializeJsonLd } from '../seo';
 
 interface Props {
@@ -111,8 +112,22 @@ const analytics = /^G-[A-Z0-9]+$/.test(measurementId ?? '') ? measurementId : un
     </header>
     <main id="main" class="shell" tabindex="-1"><slot /></main>
     <footer class="shell site-footer">
-      <span>김영진 · Youngjin Kim</span>
-      <nav aria-label="글, 구독 및 사이트 안내">
+      <div class="site-footer-identity">
+        <span class="site-footer-name">김영진 · Youngjin Kim</span>
+        <nav class="site-footer-contact" aria-label="연락처 및 소셜 링크">
+          {CONTACT_LINKS.map((link) => (
+            <a
+              href={link.href}
+              target={link.external ? '_blank' : undefined}
+              rel={link.external ? 'noopener noreferrer' : undefined}
+              title={link.title}
+            >
+              {link.external ? <>{link.label} <span aria-hidden="true">↗</span></> : link.label}
+            </a>
+          ))}
+        </nav>
+      </div>
+      <nav class="site-footer-nav" aria-label="글, 구독 및 사이트 안내">
         <a href="/posts/">전체 글</a>
         <a href="/rss.xml">RSS</a>
         <a href="/privacy/">개인정보처리방침</a>

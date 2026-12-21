@@ -105,6 +105,43 @@ test('the homepage intro focuses on engineering interests and #work renders expe
   assert.ok(introText.includes('소프트웨어 엔지니어입니다.'));
   assert.ok(introText.includes('만드는 데 집중합니다.'));
 
+  const extractContactAnchors = (fragment) =>
+    [...fragment.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map((m) => ({
+      href: (m[1].match(/\bhref="([^"]+)"/)?.[1] ?? null)?.replace(/&amp;/g, '&') ?? null,
+      target: m[1].match(/\btarget="([^"]+)"/)?.[1] ?? null,
+      rel: m[1].match(/\brel="([^"]+)"/)?.[1] ?? null,
+      text: stripTags(m[2]),
+    }));
+
+  const introContactNav = introSection.match(/<nav class="contact-links"[\s\S]*?<\/nav>/)?.[0];
+  assert.ok(introContactNav, 'Homepage #intro missing .contact-links nav');
+  assert.deepEqual(extractContactAnchors(introContactNav), [
+    {
+      href: 'https://github.com/smilu97',
+      target: '_blank',
+      rel: 'noopener noreferrer',
+      text: 'GitHub',
+    },
+    {
+      href: 'https://www.linkedin.com/in/%EC%98%81%EC%A7%84-%EA%B9%80-301144136/',
+      target: '_blank',
+      rel: 'noopener noreferrer',
+      text: 'LinkedIn',
+    },
+    {
+      href: 'https://twitter.com/smilu97',
+      target: '_blank',
+      rel: 'noopener noreferrer',
+      text: 'Twitter',
+    },
+    {
+      href: 'mailto:smilup2244@gmail.com',
+      target: null,
+      rel: null,
+      text: 'Email',
+    },
+  ]);
+
   const workSection = html.match(/<section id="work"[\s\S]*?<\/section>/)?.[0];
   assert.ok(workSection, 'Homepage missing #work section');
   const workText = stripTags(workSection);
@@ -355,6 +392,67 @@ test('non-tistory posts have unique Seoul dates and work archives sort newest-fi
       timestamps,
       [...timestamps].sort((a, b) => b - a),
       `${workPath} should be sorted newest-first`,
+    );
+  }
+});
+
+test('common footer renders verified contact links alongside site links across pages', () => {
+  const stripTags = (fragment) => fragment.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  const extractAnchors = (fragment) =>
+    [...fragment.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map((m) => ({
+      href: (m[1].match(/\bhref="([^"]+)"/)?.[1] ?? null)?.replace(/&amp;/g, '&') ?? null,
+      target: m[1].match(/\btarget="([^"]+)"/)?.[1] ?? null,
+      rel: m[1].match(/\brel="([^"]+)"/)?.[1] ?? null,
+      text: stripTags(m[2]),
+    }));
+
+  const expectedContactLinks = [
+    {
+      href: 'https://github.com/smilu97',
+      target: '_blank',
+      rel: 'noopener noreferrer',
+      text: 'GitHub ↗',
+    },
+    {
+      href: 'https://www.linkedin.com/in/%EC%98%81%EC%A7%84-%EA%B9%80-301144136/',
+      target: '_blank',
+      rel: 'noopener noreferrer',
+      text: 'LinkedIn ↗',
+    },
+    {
+      href: 'https://twitter.com/smilu97',
+      target: '_blank',
+      rel: 'noopener noreferrer',
+      text: 'Twitter ↗',
+    },
+    {
+      href: 'mailto:smilup2244@gmail.com',
+      target: null,
+      rel: null,
+      text: 'Email',
+    },
+  ];
+
+  for (const pagePath of [
+    'index.html',
+    'posts/pinpoint-grpc-channelz/index.html',
+    'work/bluefrog/index.html',
+    'work/naver/index.html',
+    'page/2/index.html',
+  ]) {
+    const html = read(pagePath);
+    const footer = html.match(/<footer class="shell site-footer"[\s\S]*?<\/footer>/)?.[0];
+    assert.ok(footer, `${pagePath} missing .site-footer`);
+
+    const contactNav = footer.match(/<nav class="site-footer-contact"[\s\S]*?<\/nav>/)?.[0];
+    assert.ok(contactNav, `${pagePath} footer missing .site-footer-contact`);
+    assert.deepEqual(extractAnchors(contactNav), expectedContactLinks);
+
+    const siteNav = footer.match(/<nav class="site-footer-nav"[\s\S]*?<\/nav>/)?.[0];
+    assert.ok(siteNav, `${pagePath} footer missing .site-footer-nav`);
+    assert.deepEqual(
+      extractAnchors(siteNav).map((a) => a.href),
+      ['/posts/', '/rss.xml', '/privacy/', '/terms/'],
     );
   }
 });
