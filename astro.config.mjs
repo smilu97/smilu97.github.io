@@ -4,6 +4,7 @@ import sitemap from '@astrojs/sitemap';
 import YAML from 'yaml';
 
 const SITE = 'https://smilu97.github.io';
+const TECH_PAGE_SIZE = 8;
 const LEGACY_WORK_BY_POST_ID = {
   'classpath-index': 'naver',
   'java9-service-loader': 'naver',
@@ -16,6 +17,7 @@ function buildLastmodMap() {
   let latestTech = 0;
   let latestDaily = 0;
   const latestByWork = new Map();
+  const techPosts = [];
 
   for (const file of readdirSync('./src/content/posts').filter((f) => f.endsWith('.md'))) {
     const raw = readFileSync(`./src/content/posts/${file}`, 'utf8');
@@ -33,10 +35,20 @@ function buildLastmodMap() {
       if (ts > latestDaily) latestDaily = ts;
     } else {
       if (ts > latestTech) latestTech = ts;
+      techPosts.push({ ts, order: fm.order ?? 0 });
     }
     const work = fm.work ?? LEGACY_WORK_BY_POST_ID[slug];
     if (work && ts > (latestByWork.get(work) ?? 0)) {
       latestByWork.set(work, ts);
+    }
+  }
+
+  techPosts.sort((a, b) => b.ts - a.ts || a.order - b.order);
+  const totalTechPages = Math.max(1, Math.ceil(techPosts.length / TECH_PAGE_SIZE));
+  for (let page = 2; page <= totalTechPages; page += 1) {
+    const firstOnPage = techPosts[(page - 1) * TECH_PAGE_SIZE];
+    if (firstOnPage) {
+      map.set(`${SITE}/page/${page}/`, new Date(firstOnPage.ts).toISOString());
     }
   }
 

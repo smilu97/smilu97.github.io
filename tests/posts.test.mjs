@@ -1,20 +1,93 @@
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 
 const read = path => readFileSync(`dist/${path}`, 'utf8');
-const links = html => [...html.matchAll(/<h2><a href="(\/posts\/[^"]+)"/g)].map(match => match[1]);
+const links = html => [...html.matchAll(/<h[23]><a href="(\/posts\/[^"]+)"/g)].map(match => match[1]);
 
-test('the homepage renders the saved selection in order, with Redis first', () => {
-  const saved = JSON.parse(readFileSync('src/featured-posts.json', 'utf8'));
-  assert.equal(saved[0], 'pinpoint-redis-realtime');
-  assert.equal(new Set(saved).size, 3);
+test('the homepage removes featured posts, orders #intro -> #work -> #writing, and paginates latest tech posts', () => {
   const html = read('index.html');
-  const section = html.match(/<section id="writing".*?<\/section>/s)[0];
-  const featured = [...section.matchAll(/<h3><a href="(\/posts\/[^"]+)"/g)].map(match => match[1]);
-  assert.deepEqual(featured, saved.map(id => `/posts/${id}/`));
+  assert.ok(!html.includes('대표 기술 글'), 'Homepage should not render 대표 기술 글');
+
+  const introIdx = html.indexOf('<section class="intro"');
+  const workIdx = html.indexOf('<section id="work"');
+  const writingIdx = html.indexOf('<section id="writing"');
+  assert.ok(introIdx > 0 && workIdx > introIdx && writingIdx > workIdx, 'Homepage section order must be #intro -> #work -> #writing');
+
+  const section = html.match(/<section id="writing"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(section, 'Homepage missing #writing section');
+  assert.ok(section.includes('최신 기술 글'));
+  assert.ok(section.includes('href="/posts/tech/"'));
+  assert.ok(section.includes('href="/posts/daily/"'));
+  assert.ok(section.includes('href="/rss.xml"'));
+
+  const tech = links(read('posts/tech/index.html'));
+  assert.equal(tech.length, 23, 'Expected 23 technical posts');
+
+  const page1Links = links(section);
+  assert.equal(page1Links.length, 8, 'Homepage #writing should render 8 latest technical posts');
+  assert.deepEqual(page1Links, tech.slice(0, 8));
+  assert.ok(!section.includes('/posts/guard-ring/'), 'Homepage #writing should exclude daily posts');
+
+  const listings = [...section.matchAll(/<article class="listing">[\s\S]*?<\/article>/g)].map(m => m[0]);
+  assert.equal(listings.length, 8);
+  for (const item of listings) {
+    assert.ok(item.includes('<p class="byline">'), 'Each listing should include topic/date byline');
+    assert.ok(item.includes('<time datetime="'), 'Each listing should include published time');
+    assert.ok(/<h3><a href="\/posts\/[^"]+\/">/.test(item), 'Homepage listing should use h3 link');
+  }
+
+  const pagination = section.match(/<nav class="pagination"[\s\S]*?<\/nav>/)?.[0];
+  assert.ok(pagination, 'Homepage #writing missing pagination nav');
+  assert.ok(pagination.includes('aria-disabled="true">← 이전</span>'));
+  assert.ok(pagination.includes('aria-current="page">1</span>'));
+  assert.ok(pagination.includes('href="/page/2/">2</a>'));
+  assert.ok(pagination.includes('href="/page/3/">3</a>'));
+  assert.ok(pagination.includes('href="/page/2/" rel="next">다음 →</a>'));
+
   const measurement = process.env.PUBLIC_GA4_MEASUREMENT_ID?.trim();
   assert.equal(html.includes('googletagmanager.com/gtag/js'), /^G-[A-Z0-9]+$/.test(measurement ?? ''));
+});
+
+test('paginated /page/2/ and /page/3/ cover all 23 technical posts without duplicates and link cleanly', () => {
+  assert.equal(existsSync('dist/page/1/index.html'), false, '/page/1/ should not be generated');
+  assert.equal(existsSync('dist/page/2/index.html'), true, '/page/2/ should be generated');
+  assert.equal(existsSync('dist/page/3/index.html'), true, '/page/3/ should be generated');
+  assert.equal(existsSync('dist/page/4/index.html'), false, '/page/4/ should not exist for 23 posts');
+
+  const tech = links(read('posts/tech/index.html'));
+  const homeSection = read('index.html').match(/<section id="writing"[\s\S]*?<\/section>/)?.[0] ?? '';
+  const page1 = links(homeSection);
+  const page2Html = read('page/2/index.html');
+  const page3Html = read('page/3/index.html');
+  const page2 = links(page2Html);
+  const page3 = links(page3Html);
+
+  assert.equal(page1.length, 8);
+  assert.equal(page2.length, 8);
+  assert.equal(page3.length, 7);
+
+  const combined = [...page1, ...page2, ...page3];
+  assert.equal(combined.length, 23);
+  assert.equal(new Set(combined).size, 23, 'Paginated pages must not duplicate posts');
+  assert.deepEqual(combined, tech, 'Paginated pages must match latest-first tech posts order');
+  assert.ok(!combined.includes('/posts/guard-ring/'), 'Paginated pages must exclude daily posts');
+
+  assert.ok(page2Html.includes('<a href="/">← 홈으로</a>'));
+  assert.ok(page2Html.includes('2 / 3 페이지'));
+  assert.ok(page2Html.includes('href="/#writing" rel="prev">← 이전</a>'));
+  assert.ok(page2Html.includes('href="/#writing">1</a>'));
+  assert.ok(page2Html.includes('aria-current="page">2</span>'));
+  assert.ok(page2Html.includes('href="/page/3/">3</a>'));
+  assert.ok(page2Html.includes('href="/page/3/" rel="next">다음 →</a>'));
+
+  assert.ok(page3Html.includes('<a href="/">← 홈으로</a>'));
+  assert.ok(page3Html.includes('3 / 3 페이지'));
+  assert.ok(page3Html.includes('href="/page/2/" rel="prev">← 이전</a>'));
+  assert.ok(page3Html.includes('href="/#writing">1</a>'));
+  assert.ok(page3Html.includes('href="/page/2/">2</a>'));
+  assert.ok(page3Html.includes('aria-current="page">3</span>'));
+  assert.ok(page3Html.includes('aria-disabled="true">다음 →</span>'));
 });
 
 test('the homepage intro focuses on engineering interests and #work renders experience, education, and awards', () => {

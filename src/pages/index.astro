@@ -1,17 +1,18 @@
 ---
-import { existsSync } from 'node:fs';
 import { getPostsByWork } from '../data/work';
-import { getPosts } from '../posts';
+import { getPosts, paginateTechPosts, publishedDate } from '../posts';
 import Layout from '../components/Layout.astro';
-import featured from '../featured-posts.json';
+import Pagination from '../components/Pagination.astro';
 import { personJsonLd, websiteJsonLd } from '../seo';
 
 const allPosts = await getPosts();
-const tech = allPosts.filter(({ data }) => data.category === '기술');
-const byId = new Map(tech.map(post => [post.id, post]));
-const posts = [...new Set([...featured, ...byId.keys()])]
-  .flatMap(id => byId.get(id) ?? [])
-  .slice(0, 3);
+const techPosts = allPosts.filter(({ data }) => data.category === '기술');
+const {
+  items: latestTechPosts,
+  currentPage,
+  totalPages,
+  nextCanonicalHref,
+} = paginateTechPosts(techPosts, 1);
 const bluefrogPostCount = getPostsByWork('bluefrog', allPosts).length;
 const naverPostCount = getPostsByWork('naver', allPosts).length;
 const jsonLd = [websiteJsonLd(), personJsonLd()];
@@ -21,35 +22,13 @@ const jsonLd = [websiteJsonLd(), personJsonLd()];
   description="대규모 시스템의 성능 관측(APM·관측성)과 오프라인 서비스 백엔드·인프라를 다루는 소프트웨어 엔지니어 김영진의 기술 블로그와 이력입니다."
   ogImage="/og/default.png"
   ogImageAlt="김영진 기술 블로그 — APM과 오프라인 서비스 개발"
+  nextUrl={nextCanonicalHref}
   jsonLd={jsonLd}
 >
   <section class="intro" aria-labelledby="intro">
     <h1 id="intro">김영진 <span lang="en">Youngjin Kim</span></h1>
     <p>대규모 시스템의 성능을 관측하고 병목을 진단하는 일(APM·관측성)과, 오프라인 현장의 예측하기 어려운 제약을 백엔드·앱·인프라로 풀어내는 일에 관심이 있는 소프트웨어 엔지니어입니다.</p>
     <p>운영 중 생기는 질문에 답할 수 있는 데이터를 설계하고, 측정 도구의 비용과 한계까지 확인하며 신뢰할 수 있는 시스템을 만드는 데 집중합니다.</p>
-  </section>
-
-  <section id="writing" aria-labelledby="writing-title">
-    <div class="section-heading">
-      <h2 id="writing-title">대표 기술 글</h2>
-      <nav aria-label="기술 글과 구독">
-        <a href="/posts/tech/">기술 글 전체 →</a>
-        <a href="/rss.xml">
-          <svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15">
-            <circle fill="currentColor" cx="3" cy="13" r="1.6" />
-            <path d="M2 7a7 7 0 0 1 7 7M2 2a12 12 0 0 1 12 12" stroke="currentColor" fill="none" stroke-width="1.8" />
-          </svg>
-          RSS
-        </a>
-      </nav>
-    </div>
-    {posts.map(({ id, data }) => (
-      <article class="entry">
-        <h3><a href={`/posts/${id}/`}>{data.title}</a></h3>
-        <p>{data.description}</p>
-        {existsSync(`public/${id}.svg`) && <img src={`/${id}.svg`} alt="" width="168" height="104" />}
-      </article>
-    ))}
   </section>
 
   <section id="work" class="work" aria-labelledby="work-title">
@@ -158,5 +137,30 @@ const jsonLd = [websiteJsonLd(), personJsonLd()];
         </li>
       </ul>
     </div>
+  </section>
+
+  <section id="writing" class="writing" aria-labelledby="writing-title">
+    <div class="section-heading">
+      <h2 id="writing-title">최신 기술 글</h2>
+      <nav aria-label="글 분류 및 구독">
+        <a href="/posts/tech/">기술 글 전체 →</a>
+        <a href="/posts/daily/">일상</a>
+        <a href="/rss.xml">
+          <svg aria-hidden="true" viewBox="0 0 16 16" width="15" height="15">
+            <circle fill="currentColor" cx="3" cy="13" r="1.6" />
+            <path d="M2 7a7 7 0 0 1 7 7M2 2a12 12 0 0 1 12 12" stroke="currentColor" fill="none" stroke-width="1.8" />
+          </svg>
+          RSS
+        </a>
+      </nav>
+    </div>
+    {latestTechPosts.map(({ id, data }) => (
+      <article class="listing">
+        <p class="byline">{data.topic}<time datetime={data.date.toISOString()}>{publishedDate(data.date)}</time></p>
+        <h3><a href={`/posts/${id}/`}>{data.title}</a></h3>
+        <p>{data.description}</p>
+      </article>
+    ))}
+    <Pagination currentPage={currentPage} totalPages={totalPages} />
   </section>
 </Layout>

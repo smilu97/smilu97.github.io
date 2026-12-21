@@ -376,6 +376,27 @@ export function workBreadcrumbJsonLd(work: { slug: string; title: string }) {
   };
 }
 
+export function pageBreadcrumbJsonLd(page: number) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: '홈',
+        item: `${SITE_URL}/`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: `최신 기술 글 (${page}페이지)`,
+        item: `${SITE_URL}/page/${page}/`,
+      },
+    ],
+  };
+}
+
 export function serializeJsonLd(data: Record<string, unknown>): string {
   return JSON.stringify(data).replace(/</g, '\\u003c');
 }

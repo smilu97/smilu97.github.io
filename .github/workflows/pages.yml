@@ -3,9 +3,11 @@ name: Deploy GitHub Pages
 on:
   push:
     branches: [main]
-  schedule:
-    - cron: '17 3 * * *'
-      timezone: Asia/Seoul
+  # Disabled daily featured-posts cron because the homepage now renders paginated latest technical posts.
+  # GA4 gtag.js measurement and manual refresh_featured workflow_dispatch remain intact.
+  # schedule:
+  #   - cron: '17 3 * * *'
+  #     timezone: Asia/Seoul
   workflow_dispatch:
     inputs:
       refresh_featured:
@@ -22,7 +24,7 @@ concurrency:
 
 jobs:
   rank:
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || inputs.refresh_featured)
+    if: github.ref == 'refs/heads/main' && inputs.refresh_featured
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

@@ -150,6 +150,8 @@ test('homepage and static policy pages have valid JSON-LD, canonical, OG and Twi
   assert.equal(extractMeta(home, 'property', 'og:title'), '김영진 Youngjin Kim');
   assert.equal(extractMeta(home, 'name', 'twitter:title'), '김영진 Youngjin Kim');
   assert.ok(home.includes(`<link rel="canonical" href="${SITE}/">`));
+  assert.ok(!home.includes('<link rel="prev"'));
+  assert.ok(home.includes(`<link rel="next" href="${SITE}/page/2/">`));
   assert.equal(extractMeta(home, 'property', 'og:image'), `${SITE}/og/default.png`);
   assert.equal(extractMeta(home, 'property', 'og:image:width'), '1200');
   assert.equal(extractMeta(home, 'property', 'og:image:height'), '630');
@@ -206,6 +208,40 @@ test('homepage and static policy pages have valid JSON-LD, canonical, OG and Twi
     assert.equal(breadcrumb.itemListElement[1].item, `${SITE}/#work`);
     assert.equal(breadcrumb.itemListElement[2].name, work.title);
     assert.equal(breadcrumb.itemListElement[2].item, url);
+
+    const entryMatch = sitemap.match(
+      new RegExp(`<url><loc>${url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</loc>(.*?)</url>`),
+    );
+    assert.ok(entryMatch, `Sitemap missing ${url}`);
+    assert.ok(entryMatch[1].includes('<lastmod>'), `Sitemap entry for ${url} should include <lastmod>`);
+  }
+
+  for (const page of [
+    { num: 2, prev: `${SITE}/`, next: `${SITE}/page/3/` },
+    { num: 3, prev: `${SITE}/page/2/`, next: null },
+  ]) {
+    const url = `${SITE}/page/${page.num}/`;
+    const html = readDist(`page/${page.num}/index.html`);
+    const expectedTitle = `최신 기술 글 (${page.num}페이지) · 김영진`;
+    assert.ok(html.includes(`<title>${expectedTitle}</title>`));
+    assert.equal(extractMeta(html, 'property', 'og:title'), expectedTitle);
+    assert.ok(extractMeta(html, 'name', 'description')?.includes(`${page.num}페이지`));
+    assert.ok(html.includes(`<link rel="canonical" href="${url}">`));
+    assert.equal(extractMeta(html, 'property', 'og:image'), `${SITE}/og/default.png`);
+    assert.equal(extractMeta(html, 'name', 'twitter:card'), 'summary_large_image');
+    assert.ok(html.includes(`<link rel="prev" href="${page.prev}">`), `/page/${page.num}/ missing rel="prev"`);
+    if (page.next) {
+      assert.ok(html.includes(`<link rel="next" href="${page.next}">`), `/page/${page.num}/ missing rel="next"`);
+    } else {
+      assert.ok(!html.includes('<link rel="next"'), `/page/${page.num}/ should not have rel="next"`);
+    }
+
+    const pageSchemas = extractJsonLd(html);
+    const breadcrumb = pageSchemas.find((s) => s['@type'] === 'BreadcrumbList');
+    assert.ok(breadcrumb, `/page/${page.num}/ missing BreadcrumbList JSON-LD`);
+    assert.equal(breadcrumb.itemListElement.length, 2);
+    assert.equal(breadcrumb.itemListElement[0].item, `${SITE}/`);
+    assert.equal(breadcrumb.itemListElement[1].item, url);
 
     const entryMatch = sitemap.match(
       new RegExp(`<url><loc>${url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</loc>(.*?)</url>`),
