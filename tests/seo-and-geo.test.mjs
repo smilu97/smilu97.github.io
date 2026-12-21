@@ -146,6 +146,9 @@ test('sitemap includes lastmod dates, rss includes Atom self link and categories
 
 test('homepage and static policy pages have valid JSON-LD, canonical, OG and Twitter metadata', () => {
   const home = readDist('index.html');
+  assert.ok(home.includes('<title>김영진 Youngjin Kim</title>'));
+  assert.equal(extractMeta(home, 'property', 'og:title'), '김영진 Youngjin Kim');
+  assert.equal(extractMeta(home, 'name', 'twitter:title'), '김영진 Youngjin Kim');
   assert.ok(home.includes(`<link rel="canonical" href="${SITE}/">`));
   assert.equal(extractMeta(home, 'property', 'og:image'), `${SITE}/og/default.png`);
   assert.equal(extractMeta(home, 'property', 'og:image:width'), '1200');
