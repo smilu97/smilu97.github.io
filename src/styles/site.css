@@ -62,7 +62,9 @@ h1, h2, h3, h4 { line-height: 1.35; letter-spacing: -.04em; text-wrap: balance; 
 .work-period { font-size: .9rem; font-variant-numeric: tabular-nums; color: var(--muted); }
 .work-item div p { margin-top: .55rem; color: #353c48; }
 .work-item a { font-size: .9rem; }
-.work-links { display: flex; flex-wrap: wrap; column-gap: 1.1rem; row-gap: .25rem; }
+.work-item div p.work-more { margin-top: .75rem; }
+.work-more a { font-weight: 550; text-decoration: none; }
+.work-more a:hover { text-decoration: underline; }
 .award-list { list-style: none; margin: .4rem 0 0; padding: 0; }
 .award-item { display: grid; grid-template-columns: 1fr 3fr; gap: 1rem; align-items: baseline; padding-block: .75rem; }
 .award-item + .award-item { border-top: 1px solid var(--line); }
@@ -125,6 +127,8 @@ h1, h2, h3, h4 { line-height: 1.35; letter-spacing: -.04em; text-wrap: balance; 
   .work { margin-block: 3rem; }
   .work-group { padding-top: 1.4rem; }
   .work-item { grid-template-columns: 1fr; gap: .35rem; padding-block: 1.15rem; }
+  .work-archive-header { padding-bottom: 1.25rem; }
+  .work-archive-summary { font-size: .96rem; }
   .award-item { grid-template-columns: 3.1rem 1fr; gap: .75rem; padding-block: .65rem; }
   .article-header { padding-block: 2.5rem 1.5rem; }
   .article-deck, .prose { font-size: 1.03rem; }
@@ -144,6 +148,13 @@ h1, h2, h3, h4 { line-height: 1.35; letter-spacing: -.04em; text-wrap: balance; 
 .archive { margin-block: 3rem; }
 .archive h1 { font-size: 1.6rem; }
 .archive nav a { font-size: 1rem; }
+.work-back { margin-bottom: 1.4rem; font-size: .92rem; }
+.work-back a { color: var(--muted); text-decoration: none; font-weight: 550; }
+.work-back a:hover { color: var(--accent); text-decoration: underline; }
+.work-archive-header { padding-bottom: 1.6rem; border-bottom: 1.5px solid var(--ink); }
+.work-archive-period { color: var(--accent); font-size: .875rem; font-weight: 600; font-variant-numeric: tabular-nums; margin-bottom: .55rem; }
+.work-archive .work-archive-header h1 { font-size: clamp(1.7rem, 3.6vw, 2.25rem); font-weight: 760; margin-bottom: .75rem; }
+.work-archive-summary { max-width: 44rem; color: #353c48; font-size: 1.02rem; line-height: 1.75; text-wrap: pretty; }
 .listing { padding-block: 1.6rem; }
 .listing + .listing { border-top: 1px solid var(--line); }
 .listing h2 { font-size: clamp(1.2rem, 2.4vw, 1.45rem); margin-block: .45rem; }

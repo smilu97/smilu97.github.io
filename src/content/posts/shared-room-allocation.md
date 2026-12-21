@@ -4,6 +4,7 @@ description: "서로 다른 여행상품이 같은 객실 풀을 공유할 때 �
 topic: "Go · 도메인 알고리즘"
 date: 2026-12-19T18:50:00+09:00
 category: "기술"
+work: bluefrog
 order: 3
 ---
 

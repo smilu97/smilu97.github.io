@@ -4,12 +4,18 @@ import sitemap from '@astrojs/sitemap';
 import YAML from 'yaml';
 
 const SITE = 'https://smilu97.github.io';
+const LEGACY_WORK_BY_POST_ID = {
+  'classpath-index': 'naver',
+  'java9-service-loader': 'naver',
+  'pinpoint-setup': 'naver',
+};
 
 function buildLastmodMap() {
   const map = new Map();
   let latestAll = 0;
   let latestTech = 0;
   let latestDaily = 0;
+  const latestByWork = new Map();
 
   for (const file of readdirSync('./src/content/posts').filter((f) => f.endsWith('.md'))) {
     const raw = readFileSync(`./src/content/posts/${file}`, 'utf8');
@@ -28,6 +34,10 @@ function buildLastmodMap() {
     } else {
       if (ts > latestTech) latestTech = ts;
     }
+    const work = fm.work ?? LEGACY_WORK_BY_POST_ID[slug];
+    if (work && ts > (latestByWork.get(work) ?? 0)) {
+      latestByWork.set(work, ts);
+    }
   }
 
   if (latestAll) {
@@ -37,6 +47,9 @@ function buildLastmodMap() {
   }
   if (latestTech) map.set(`${SITE}/posts/tech/`, new Date(latestTech).toISOString());
   if (latestDaily) map.set(`${SITE}/posts/daily/`, new Date(latestDaily).toISOString());
+  for (const [work, ts] of latestByWork) {
+    map.set(`${SITE}/work/${work}/`, new Date(ts).toISOString());
+  }
 
   return map;
 }

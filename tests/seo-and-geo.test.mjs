@@ -138,8 +138,10 @@ test('sitemap includes lastmod dates, rss includes Atom self link and categories
   assert.equal(payload.key, key);
   assert.equal(payload.keyLocation, `${SITE}/${key}.txt`);
   assert.ok(payload.urlList.includes(`${SITE}/`));
+  assert.ok(payload.urlList.includes(`${SITE}/work/bluefrog/`));
+  assert.ok(payload.urlList.includes(`${SITE}/work/naver/`));
   assert.ok(payload.urlList.includes(`${SITE}/posts/pinpoint-grpc-channelz/`));
-  assert.equal(payload.urlList.length, posts.length + 4);
+  assert.equal(payload.urlList.length, posts.length + 6);
 });
 
 test('homepage and static policy pages have valid JSON-LD, canonical, OG and Twitter metadata', () => {
@@ -169,6 +171,37 @@ test('homepage and static policy pages have valid JSON-LD, canonical, OG and Twi
     assert.ok(extractMeta(html, 'name', 'description')?.length > 10);
     assert.equal(extractMeta(html, 'property', 'og:image'), `${SITE}/og/default.png`);
     assert.equal(extractMeta(html, 'name', 'twitter:card'), 'summary_large_image');
+  }
+
+  const sitemap = readDist('sitemap-0.xml');
+  for (const work of [
+    { slug: 'bluefrog', title: 'Bluefrog 제품팀 관련 글' },
+    { slug: 'naver', title: 'NAVER Cloud Native Platform 관련 글' },
+  ]) {
+    const url = `${SITE}/work/${work.slug}/`;
+    const html = readDist(`work/${work.slug}/index.html`);
+    assert.ok(html.includes(`<title>${work.title} · 김영진</title>`));
+    assert.ok(html.includes(`<link rel="canonical" href="${url}">`));
+    assert.ok(extractMeta(html, 'name', 'description')?.length > 20);
+    assert.equal(extractMeta(html, 'property', 'og:image'), `${SITE}/og/default.png`);
+    assert.equal(extractMeta(html, 'name', 'twitter:card'), 'summary_large_image');
+
+    const workSchemas = extractJsonLd(html);
+    const breadcrumb = workSchemas.find((s) => s['@type'] === 'BreadcrumbList');
+    assert.ok(breadcrumb, `/work/${work.slug}/ missing BreadcrumbList JSON-LD`);
+    assert.equal(breadcrumb.itemListElement.length, 3);
+    assert.equal(breadcrumb.itemListElement[0].name, '홈');
+    assert.equal(breadcrumb.itemListElement[0].item, `${SITE}/`);
+    assert.equal(breadcrumb.itemListElement[1].name, '이력');
+    assert.equal(breadcrumb.itemListElement[1].item, `${SITE}/#work`);
+    assert.equal(breadcrumb.itemListElement[2].name, work.title);
+    assert.equal(breadcrumb.itemListElement[2].item, url);
+
+    const entryMatch = sitemap.match(
+      new RegExp(`<url><loc>${url.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}</loc>(.*?)</url>`),
+    );
+    assert.ok(entryMatch, `Sitemap missing ${url}`);
+    assert.ok(entryMatch[1].includes('<lastmod>'), `Sitemap entry for ${url} should include <lastmod>`);
   }
 });
 

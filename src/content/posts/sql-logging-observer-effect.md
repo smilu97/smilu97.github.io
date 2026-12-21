@@ -4,6 +4,7 @@ description: "느린 API의 원인을 찾으려고 켠 상세 SQL 계측 자체�
 topic: "성능 측정 · 관측성"
 date: 2026-12-19T18:50:00+09:00
 category: "기술"
+work: bluefrog
 order: 1
 ---
 

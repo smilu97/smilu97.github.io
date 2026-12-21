@@ -4,6 +4,7 @@ description: "Pinpoint Collector가 소켓 logId를 얻으려고 유지하던 71
 topic: "Pinpoint APM · gRPC"
 date: 2026-12-21T09:10:00+09:00
 category: "기술"
+work: naver
 ---
 
 Pinpoint Collector는 수많은 Agent와 장시간 유지되는 gRPC 연결을 처리한다. [Collector 힙을 채운 두 갈래 gRPC 경로](/posts/pinpoint-grpc-memory/)에서 다룬 `ServerFactory` 기반 gRPC 수신 서버들이 운영 중에 어떤 Agent와 연결되어 있는지, 각 소켓의 송수신 프레임과 흐름 제어 상태가 어떤지 확인하기 위해 Collector는 gRPC의 Channelz 데이터를 조회하는 `/channelz` HTTP API를 제공한다.

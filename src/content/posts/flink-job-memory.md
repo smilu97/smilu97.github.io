@@ -4,6 +4,7 @@ description: "Pinpoint HBase 2 전환 과정에서 Flink Job 재배포마다 Tas
 topic: "Pinpoint APM · Flink"
 date: 2026-12-19T17:23:06+09:00
 category: 기술
+work: naver
 ---
 
 일반 서버 애플리케이션은 배포 시 프로세스가 종료되므로 스레드, 소켓, 다이렉트 메모리가 OS에 의해 일괄 회수된다. 반면 Apache Flink에서는 TaskManager JVM이 계속 살아 있는 상태에서 Job만 사용자 코드 클래스로더(`UserCodeClassLoader`) 단위로 교체된다.

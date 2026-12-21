@@ -4,6 +4,7 @@ description: "Pinpoint 실시간 조회(ATC·ATD·Echo)를 직접 연결에서 R
 topic: "Pinpoint APM · Redis"
 date: 2026-12-19
 category: "기술"
+work: naver
 order: 2
 ---
 

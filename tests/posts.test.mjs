@@ -68,6 +68,93 @@ test('the homepage intro focuses on engineering interests and #work renders expe
       workText.indexOf('2021.12 — 2024.05') < workText.indexOf('2020.09 — 2021.12'),
     '#work experience entries should be in reverse chronological order',
   );
+
+  // Each experience item should have at most one link pointing to its work archive page.
+  const experienceGroup = workSection.match(/<div class="work-group">[\s\S]*?<\/div>\s*<div class="work-group">/)?.[0];
+  assert.ok(experienceGroup, '#work missing experience work-group');
+  const experienceItems = [...experienceGroup.matchAll(/<div class="work-item">[\s\S]*?<\/div>\s*<\/div>/g)].map(
+    (m) => m[0],
+  );
+  assert.equal(experienceItems.length, 3, 'Expected 3 experience items in #work');
+
+  const extractHrefs = (fragment) => [...fragment.matchAll(/<a\b[^>]*href="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(extractHrefs(experienceItems[0]), ['/work/bluefrog/']);
+  assert.ok(stripTags(experienceItems[0]).includes('관련 글 10편 보기'));
+  assert.deepEqual(extractHrefs(experienceItems[1]), ['/work/naver/']);
+  assert.ok(stripTags(experienceItems[1]).includes('관련 글 9편 보기'));
+  assert.deepEqual(extractHrefs(experienceItems[2]), []);
+
+  for (const oldHref of [
+    '/posts/coupon-redemption/',
+    '/posts/pinpoint-grpc-memory/',
+    '/posts/pinpoint-redis-realtime/',
+    'https://github.com/pinpoint-apm/pinpoint/pull/10209',
+  ]) {
+    assert.ok(!workSection.includes(oldHref), `#work should not contain scattered link ${oldHref}`);
+  }
+});
+
+test('work archive pages render only posts belonging to each experience period', () => {
+  const stripTags = (fragment) => fragment.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
+  const expectedBluefrog = [
+    '/posts/sql-logging-observer-effect/',
+    '/posts/cache-invalidation-race/',
+    '/posts/shared-room-allocation/',
+    '/posts/otel-sql-sampling/',
+    '/posts/response-compression-latency/',
+    '/posts/spring-to-go/',
+    '/posts/gps-store-visit/',
+    '/posts/late-stamp-visits/',
+    '/posts/coupon-support-tracing/',
+    '/posts/coupon-redemption/',
+  ];
+  const expectedNaver = [
+    '/posts/pinpoint-grpc-channelz/',
+    '/posts/pinpoint-grpc-memory/',
+    '/posts/pinpoint-redis-realtime/',
+    '/posts/pinpoint-openj9/',
+    '/posts/flink-job-memory/',
+    '/posts/flink-event-time/',
+    '/posts/classpath-index/',
+    '/posts/java9-service-loader/',
+    '/posts/pinpoint-setup/',
+  ];
+  const excludedPosts = [
+    '/posts/sim-to-real/',
+    '/posts/augmented-random-search/',
+    '/posts/hamtris/',
+    '/posts/pcc-occ/',
+    '/posts/guard-ring/',
+  ];
+
+  const bluefrogHtml = read('work/bluefrog/index.html');
+  const naverHtml = read('work/naver/index.html');
+
+  assert.ok(bluefrogHtml.includes('href="/#work"'));
+  assert.ok(bluefrogHtml.includes('2024.05 — 현재'));
+  assert.ok(bluefrogHtml.includes('Bluefrog 제품팀 관련 글'));
+  for (const forbidden of ['Pactrip', '팩트립', '소속']) {
+    assert.ok(!stripTags(bluefrogHtml).includes(forbidden), `/work/bluefrog/ must not expose "${forbidden}"`);
+  }
+  const bluefrogLinks = links(bluefrogHtml);
+  assert.equal(bluefrogLinks.length, 10);
+  assert.deepEqual([...bluefrogLinks].sort(), [...expectedBluefrog].sort());
+
+  assert.ok(naverHtml.includes('href="/#work"'));
+  assert.ok(naverHtml.includes('2021.12 — 2024.05'));
+  assert.ok(naverHtml.includes('NAVER Cloud Native Platform 관련 글'));
+  for (const forbidden of ['Pactrip', '팩트립', '소속']) {
+    assert.ok(!stripTags(naverHtml).includes(forbidden), `/work/naver/ must not expose "${forbidden}"`);
+  }
+  const naverLinks = links(naverHtml);
+  assert.equal(naverLinks.length, 9);
+  assert.deepEqual([...naverLinks].sort(), [...expectedNaver].sort());
+
+  for (const excluded of excludedPosts) {
+    assert.ok(!bluefrogLinks.includes(excluded), `/work/bluefrog/ should exclude ${excluded}`);
+    assert.ok(!naverLinks.includes(excluded), `/work/naver/ should exclude ${excluded}`);
+  }
 });
 
 test('the archive, categories, feed and sitemap cover every post', () => {

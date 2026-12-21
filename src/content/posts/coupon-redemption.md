@@ -4,6 +4,7 @@ description: "계산대 앞에서 응답이 끊길 때 발생하는 중복 사�
 topic: "제품 설계 · 쿠폰"
 date: 2026-12-19
 category: 기술
+work: bluefrog
 order: 3
 ---
 

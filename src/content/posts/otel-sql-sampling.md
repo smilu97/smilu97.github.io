@@ -4,6 +4,7 @@ description: "주기적 백그라운드 쿼리가 독립된 Root Span으로 트�
 topic: "OpenTelemetry · 관측성"
 date: 2026-12-19T18:50:00+09:00
 category: "기술"
+work: bluefrog
 order: 4
 ---
 

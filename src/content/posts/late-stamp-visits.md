@@ -4,6 +4,7 @@ description: "오프라인 스탬프 투어 마감 직전 인증이 지연 도�
 topic: "오프라인 서비스 · 스탬프 투어"
 date: 2026-12-19T18:00:00+09:00
 category: 기술
+work: bluefrog
 order: 5
 ---
 

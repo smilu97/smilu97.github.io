@@ -1,0 +1,43 @@
+---
+import Layout from '../../components/Layout.astro';
+import { WORK_ENTRIES, getPostsByWork } from '../../data/work';
+import { getPosts, publishedDate } from '../../posts';
+import { workBreadcrumbJsonLd } from '../../seo';
+
+export async function getStaticPaths() {
+  const allPosts = await getPosts();
+  return WORK_ENTRIES.map((work) => ({
+    params: { slug: work.slug },
+    props: {
+      work,
+      posts: getPostsByWork(work.slug, allPosts),
+    },
+  }));
+}
+
+const { work, posts } = Astro.props;
+const jsonLd = workBreadcrumbJsonLd(work);
+---
+<Layout
+  title={`${work.title} · 김영진`}
+  description={work.description}
+  ogImage="/og/default.png"
+  ogImageAlt={work.title}
+  jsonLd={jsonLd}
+>
+  <section class="archive work-archive" aria-labelledby="work-archive-title">
+    <p class="work-back"><a href="/#work">← 이력으로 돌아가기</a></p>
+    <header class="work-archive-header">
+      <p class="work-archive-period">{work.period} · 총 {posts.length}편</p>
+      <h1 id="work-archive-title">{work.title}</h1>
+      <p class="work-archive-summary">{work.description}</p>
+    </header>
+    {posts.map(({ id, data }) => (
+      <article class="listing">
+        <p class="byline">{data.topic}<time datetime={data.date.toISOString()}>{publishedDate(data.date)}</time></p>
+        <h2><a href={`/posts/${id}/`}>{data.title}</a></h2>
+        <p>{data.description}</p>
+      </article>
+    ))}
+  </section>
+</Layout>

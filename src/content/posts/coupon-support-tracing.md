@@ -4,6 +4,7 @@ description: "스탬프 투어 완료 직후 쿠폰이 보이지 않는 가상 �
 topic: "오프라인 서비스 · 관측성"
 date: 2026-12-19T18:00:00+09:00
 category: 기술
+work: bluefrog
 order: 6
 ---
 

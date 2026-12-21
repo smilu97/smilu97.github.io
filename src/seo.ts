@@ -345,6 +345,33 @@ export function breadcrumbJsonLd(post: PostEntry) {
   };
 }
 
+export function workBreadcrumbJsonLd(work: { slug: string; title: string }) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: '홈',
+        item: `${SITE_URL}/`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: '이력',
+        item: `${SITE_URL}/#work`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: work.title,
+        item: `${SITE_URL}/work/${work.slug}/`,
+      },
+    ],
+  };
+}
+
 export function serializeJsonLd(data: Record<string, unknown>): string {
   return JSON.stringify(data).replace(/</g, '\\u003c');
 }

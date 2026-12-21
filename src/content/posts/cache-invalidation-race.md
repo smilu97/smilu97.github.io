@@ -4,6 +4,7 @@ description: "Go 컨텍스트 취소 전파와 조회-수정 경합이 만들어
 topic: "Go · 캐시 동시성"
 date: 2026-12-19T18:50:00+09:00
 category: "기술"
+work: bluefrog
 order: 2
 ---
 

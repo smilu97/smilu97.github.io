@@ -4,6 +4,7 @@ description: "Pinpoint Collector에서 힙 메모리가 비슷하게 불어나�
 topic: "Pinpoint APM · gRPC"
 date: 2026-12-19
 category: "기술"
+work: naver
 order: 1
 ---
 

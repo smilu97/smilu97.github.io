@@ -33,6 +33,8 @@ export function buildIndexNowPayload({ publicDir = 'public', postsDir = 'src/con
     `${SITE}/posts/`,
     `${SITE}/posts/tech/`,
     `${SITE}/posts/daily/`,
+    `${SITE}/work/bluefrog/`,
+    `${SITE}/work/naver/`,
     ...slugs.map((slug) => `${SITE}/posts/${slug}/`),
   ];
 

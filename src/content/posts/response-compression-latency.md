@@ -4,6 +4,7 @@ description: "큰 JSON 카탈로그 응답에 gzip 압축을 적용해 전송량
 topic: "Go · 성능 최적화"
 date: 2026-12-19T18:50:00+09:00
 category: "기술"
+work: bluefrog
 order: 5
 ---
 

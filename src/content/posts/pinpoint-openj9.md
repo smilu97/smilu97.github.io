@@ -4,6 +4,7 @@ description: "JDK 11 HotSpot에서는 정상 동작하던 Pinpoint Agent가 Open
 topic: "Pinpoint APM · Java"
 date: 2026-12-19T17:20:05+09:00
 category: "기술"
+work: naver
 ---
 
 ```text

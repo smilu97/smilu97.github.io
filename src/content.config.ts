@@ -10,6 +10,7 @@ const posts = defineCollection({
     topic: z.string(),
     date: z.coerce.date(),
     category: z.enum(['기술', '일상']).default('기술'),
+    work: z.enum(['bluefrog', 'naver']).optional(),
     order: z.number().int().positive().optional(),
     sourceId: z.number().int().positive().optional(),
   }),
