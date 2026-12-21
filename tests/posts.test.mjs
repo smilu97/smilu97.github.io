@@ -149,8 +149,9 @@ test('the homepage intro focuses on engineering interests and #work renders expe
   const workSection = html.match(/<section id="work"[\s\S]*?<\/section>/)?.[0];
   assert.ok(workSection, 'Homepage missing #work section');
   const workText = stripTags(workSection);
-  for (const product of ['Pinpoint', 'Pactrip', '팩트립', '소속']) {
-    assert.ok(!workText.includes(product), `#work visible text should not foreground "${product}"`);
+  const workTextLower = workText.toLowerCase();
+  for (const product of ['pinpoint', 'pactrip', '팩트립', '소속', '위틀리', 'weatly', 'sosok', 'finder']) {
+    assert.ok(!workTextLower.includes(product), `#work visible text should not foreground "${product}"`);
   }
   for (const expected of [
     '경력',
@@ -204,6 +205,19 @@ test('the homepage intro focuses on engineering interests and #work renders expe
   assert.deepEqual(extractHrefs(experienceItems[1]), ['/work/naver/']);
   assert.ok(stripTags(experienceItems[1]).includes('관련 글 9편 보기'));
   assert.deepEqual(extractHrefs(experienceItems[2]), []);
+  const earlyBluefrogSummary =
+    '가맹점·정산·고객 문의를 다루는 운영 백오피스(Python·React·Electron)를 개발하고, 핵심 API 서버를 Kotlin/Spring Boot로 이관하며 공통 모듈을 분리했습니다. 구독·쿠폰 프로토타입(Spring Boot·Flutter), OAuth 인증 및 BigQuery 이용량 집계 서버, Rust·gRPC 기반 영수증 집계 프로토타입을 개발했습니다.';
+  assert.ok(
+    experienceItems[2].includes(`<p>${earlyBluefrogSummary}</p>`),
+    '2020.09 — 2021.12 Bluefrog item should render approved summary paragraph',
+  );
+  const earlyBluefrogLower = stripTags(experienceItems[2]).toLowerCase();
+  for (const forbidden of ['소속', '위틀리', 'weatly', 'sosok', 'finder', 'pactrip', '팩트립']) {
+    assert.ok(
+      !earlyBluefrogLower.includes(forbidden),
+      `2020.09 — 2021.12 Bluefrog item should not include private product/repo name "${forbidden}"`,
+    );
+  }
 
   for (const oldHref of [
     '/posts/coupon-redemption/',
