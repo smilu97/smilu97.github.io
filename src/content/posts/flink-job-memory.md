@@ -2,7 +2,7 @@
 title: "Flink Job을 내렸는데 왜 TaskManager 메모리는 남을까"
 description: "Pinpoint HBase 2 전환 과정에서 Flink Job 재배포마다 TaskManager 메모리가 증가한 원인을 추적하고, 클래스로더를 붙잡던 스레드·static 타이머·Netty 자원 정리와 그 한계를 정리한다."
 topic: "Pinpoint APM · Flink"
-date: 2026-12-19T17:23:06+09:00
+date: 2023-06-04T22:10:00+09:00
 category: 기술
 work: naver
 ---

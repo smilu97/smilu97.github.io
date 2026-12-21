@@ -2,10 +2,9 @@
 title: "Collector 힙을 채운 두 갈래 gRPC 경로"
 description: "Pinpoint Collector에서 힙 메모리가 비슷하게 불어나지만, 한쪽은 ping 응답 적체였고 다른 한쪽은 실행기 포화로 밀려난 연결 종료 콜백이었다."
 topic: "Pinpoint APM · gRPC"
-date: 2026-12-19
+date: 2022-11-06T21:15:00+09:00
 category: "기술"
 work: naver
-order: 1
 ---
 
 Pinpoint Collector에서 gRPC 관련 힙 메모리 증가를 추적할 때 모니터링 그래프는 비슷하게 나타난다. 힙 사용량이 점진적으로 상승해 GC 이후에도 기준선으로 내려오지 않으며, 문제가 발생한 서비스도 모두 같은 `grpcAgentReceiver`에 속해 있었다.

@@ -2,10 +2,9 @@
 title: '"쿠폰이 안 돼요" 한 줄에서 시작하는 추적 — 업무 원장과 OpenTelemetry 사이'
 description: "스탬프 투어 완료 직후 쿠폰이 보이지 않는 가상 문의 사례를 통해, 업무 기록 우선 조회와 OpenTelemetry 트레이스·샘플링의 경계를 정리한다."
 topic: "오프라인 서비스 · 관측성"
-date: 2026-12-19T18:00:00+09:00
+date: 2026-06-07T21:20:00+09:00
 category: 기술
 work: bluefrog
-order: 6
 ---
 
 고객센터에 오류 코드나 시각 없이 "쿠폰이 안 돼요"라는 문의가 접수되면, 로그 검색보다 먼저 두 가지 질문으로 증상을 분기해야 한다.
@@ -45,8 +44,8 @@ order: 6
 긴 수명의 업무 흐름을 묶는 연결 키는 업무 발급 요청 ID(`i-41`)다. 발급 워커 로그에 `issue_id`와 시도 횟수·결과를 기록하고, [OpenTelemetry Logs Data Model의 Trace Context 필드](https://opentelemetry.io/docs/specs/otel/logs/data-model/#trace-context-fields) 형식에 따라 해당 실행의 `trace_id`와 `span_id`를 연결한다.
 
 ```text
-2026-12-21T09:12:03+09:00 WARN issue_worker issue_id=i-41 attempt=1 result=timeout trace_id=4bf92f35... span_id=00f067aa...
-2026-12-21T09:15:08+09:00 INFO issue_worker issue_id=i-41 attempt=2 result=issued coupon_id=c-82 trace_id=9c31a7d2... span_id=7a12bc91...
+2025-12-21T09:12:03+09:00 WARN issue_worker issue_id=i-41 attempt=1 result=timeout trace_id=4bf92f35... span_id=00f067aa...
+2025-12-21T09:15:08+09:00 INFO issue_worker issue_id=i-41 attempt=2 result=issued coupon_id=c-82 trace_id=9c31a7d2... span_id=7a12bc91...
 ```
 
 [OpenTelemetry Sampling](https://opentelemetry.io/docs/concepts/sampling/)으로 1차 시도(`4bf92f35...`)의 span이 드롭된 경우, 남은 근거로 확인 가능한 범위와 불가능한 범위를 구분해야 한다.

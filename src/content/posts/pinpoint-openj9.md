@@ -2,7 +2,7 @@
 title: "OpenJ9에서만 사라진 pick_first를 쫓아가며"
 description: "JDK 11 HotSpot에서는 정상 동작하던 Pinpoint Agent가 OpenJ9에서만 gRPC 로드밸런서 정책을 못 찾은 원인과, ModuleLayer 전환 뒤 발생한 중복 등록 해결 과정을 정리한다."
 topic: "Pinpoint APM · Java"
-date: 2026-12-19T17:20:05+09:00
+date: 2023-05-03T20:40:00+09:00
 category: "기술"
 work: naver
 ---

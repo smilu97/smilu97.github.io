@@ -2,10 +2,9 @@
 title: "OpenTelemetry가 수집하는 SQL 중 무엇을 버려야 할까?"
 description: "주기적 백그라운드 쿼리가 독립된 Root Span으로 트레이스 저장소를 잠식할 때, 전체 샘플링 비율을 낮추는 대신 부모 없는 SQL 스팬만 선별적으로 드롭하는 커스텀 Sampler 설계와 그 한계를 정리한다."
 topic: "OpenTelemetry · 관측성"
-date: 2026-12-19T18:50:00+09:00
+date: 2026-10-11T19:50:00+09:00
 category: "기술"
 work: bluefrog
-order: 4
 ---
 
 OpenTelemetry로 분산 트레이싱을 적용하면 HTTP 요청 아래에 SQL 스팬이 계층적으로 기록된다. 그러나 운영을 며칠 이어가면 트레이스 목록에 사용자 요청과 무관한 단독 SQL 트레이스가 대량으로 쌓이는 경우가 많다.

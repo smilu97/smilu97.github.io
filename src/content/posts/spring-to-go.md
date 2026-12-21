@@ -2,7 +2,7 @@
 title: "작고 한가한 Kotlin/Spring 모듈 일부를 Go로 옮기며 고민한 것들"
 description: "오프라인 서비스 백엔드에서 책임이 작고 사용량이 적은 Kotlin/Spring 모듈 일부를 Go로 재작성한 배경과, 유휴 메모리·노드 교체·다른 대안들 사이의 트레이드오프를 정리한다."
 topic: "오프라인 서비스 · Kubernetes"
-date: 2026-12-19T17:25:05+09:00
+date: 2025-12-14T21:30:00+09:00
 category: 기술
 work: bluefrog
 ---

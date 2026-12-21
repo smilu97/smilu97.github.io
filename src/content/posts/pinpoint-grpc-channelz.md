@@ -2,7 +2,7 @@
 title: "gRPC 내부 빌더 715줄을 지우고 Channelz로 연결을 추적하기까지"
 description: "Pinpoint Collector가 소켓 logId를 얻으려고 유지하던 715줄짜리 PinpointNettyServerBuilder와 수동 소켓 레지스트리를 제거하고, InternalChannelz 온디맨드 조회와 38줄짜리 NettyUtils 브릿지로 전환한 과정을 정리한다."
 topic: "Pinpoint APM · gRPC"
-date: 2026-12-21T09:10:00+09:00
+date: 2023-11-26T21:00:00+09:00
 category: "기술"
 work: naver
 ---
@@ -204,7 +204,7 @@ private SocketEntry resolveSocketWithoutAssumption(InternalWithLogId socket) {
 - `InternalChannelzLookupTest`: 목 `InternalChannelz`에 서버와 `SimpleInternalInstrumented<SocketStats>` 소켓을 심고, `lookup.find("123.234.123.234", 2345)`가 해당 `socketId`를 반환하는지 검증한다.
 - `DefaultChannelzRegistryTest`: 기존의 소켓 등록·삭제 및 메모리 누수 테스트 4건을 제거하고, 서버 `register` / `getLogId` / `getServerName` 동작과 중복 등록 무시 여부를 검증하는 `shouldAddServer()`로 단순화했다.
 
-전환 효과는 곧바로 gRPC 업그레이드 이력에서 확인되었다. 커밋 `957f1bafb0`이 병합(2023년 10월 22일)된 지 19일 뒤인 2023년 11월 10일, 커밋 `ce8ac69c1c`([#10497](https://github.com/pinpoint-apm/pinpoint/issues/10497))은 gRPC를 `1.49.2`에서 `1.59.0`으로 10개 마이너 버전이나 올렸지만 `pom.xml`, `realtime-collector/pom.xml`, 테스트용 `AgentClientMock.java` 3개 파일만 수정하고 끝났다. 이후 `1.62.2`, `1.64.1`, `1.68.1`을 거쳐 `1.85.1`까지 업그레이드되는 동안에도 `NettyUtils.java`는 단 한 줄도 수정되지 않았다.
+전환 효과는 곧바로 gRPC 업그레이드 이력에서 확인되었다. 커밋 `957f1bafb0`이 병합(2023년 10월 22일)된 지 19일 뒤인 2023년 11월 10일, 커밋 `ce8ac69c1c`([#10497](https://github.com/pinpoint-apm/pinpoint/issues/10497))은 gRPC를 `1.49.2`에서 `1.59.0`으로 10개 마이너 버전이나 올렸지만 `pom.xml`, `realtime-collector/pom.xml`, 테스트용 `AgentClientMock.java` 3개 파일만 수정하고 끝났다. (후속 기록: 이후 2024~2026년에 걸쳐 gRPC가 `1.62.2`, `1.64.1`, `1.68.1`을 거쳐 `1.85.1`까지 업그레이드되는 동안에도 `NettyUtils.java`는 단 한 줄도 수정되지 않았다.)
 
 ---
 
@@ -213,7 +213,7 @@ private SocketEntry resolveSocketWithoutAssumption(InternalWithLogId socket) {
 715줄짜리 커스텀 빌더를 제거했지만 모든 비공개 API 의존과 운영 제약이 사라진 것은 아니다. 실제 코드에서 확인되는 한계는 네 가지다.
 
 1. **`@Internal` API와 패키지 프라이빗 브릿지의 잔존**: `InternalChannelz`, `InternalInstrumented`, `InternalWithLogId`는 모두 gRPC의 `@Internal` 어노테이션이 붙은 내부 API다. `NettyUtils` 역시 Javadoc에 명시했듯 `io.grpc.netty` split-package 접근에 의존하는 패키지 프라이빗 우회다. 다만 gRPC 업그레이드 시 깨질 수 있는 결합 면적을 715줄짜리 서버 빌더 전체에서 38줄짜리 선택적 최적화(실패 시 폴백 가능)로 줄인 절충이다.
-2. **`ServerFactory`의 일시적 리플렉션과 후속 정리**: `PinpointNettyServerBuilder`를 지운 직후 `ServerFactory`에는 한 가지 과제가 남았다. gRPC 기본 통계와 트레이싱을 끄기 위해 `NettyServerBuilder` 내부의 private `serverImplBuilder` 필드에 접근해야 했는데, 커밋 `957f1bafb0`은 `NettyServerBuilder.class.getDeclaredField("serverImplBuilder")` 리플렉션(`extractServerImplBuilder`)으로 이를 처리했다. 이 방식은 내부 필드명 변경이나 JDK 모듈 캡슐화에 취약하며, 이후 커밋 `831d303379`에서 gRPC가 제공하는 `InternalNettyServerBuilder` 정적 헬퍼를 호출하는 `NettyStatsOptions.disableStats()`로 교체되면서 리플렉션이 제거되었다.
+2. **`ServerFactory`의 일시적 리플렉션과 후속 정리**: `PinpointNettyServerBuilder`를 지운 직후 `ServerFactory`에는 한 가지 과제가 남았다. gRPC 기본 통계와 트레이싱을 끄기 위해 `NettyServerBuilder` 내부의 private `serverImplBuilder` 필드에 접근해야 했는데, 커밋 `957f1bafb0`은 `NettyServerBuilder.class.getDeclaredField("serverImplBuilder")` 리플렉션(`extractServerImplBuilder`)으로 이를 처리했다. 이 방식은 내부 필드명 변경이나 JDK 모듈 캡슐화에 취약한 한계가 남아 있었다. (후속 기록: 2024년 7월 커밋 `831d303379`에서 gRPC가 제공하는 `InternalNettyServerBuilder` 정적 헬퍼를 호출하는 `NettyStatsOptions.disableStats()`로 교체되면서 이 리플렉션은 제거되었다.)
 3. **스냅샷 상한, 선형 탐색, 5초 캐시 지연**: `InternalChannelzSocketLookup.getAllEntries()`는 `channelz.getServers(0, 10000)`과 `channelz.getServerSockets(serverId, 0, 10000)`를 단발 호출한다. `end` 플래그를 확인해 다음 페이지를 이어서 읽지 않으므로 서버당 소켓이 10,000개를 넘으면 이후 소켓은 조회에서 누락된다. 또한 5초 TTL 메모이제이션 때문에 방금 연결되거나 종료된 소켓 상태가 최대 5초 지연 반영되며, 조회 시마다 캐시된 전체 `SocketEntry`를 선형 스캔한다.
 4. **동시 종료 시 리스트 길이 불일치와 주소 파싱 가정**: `DefaultChannelzService.getSocketStatsList(List<Long> ids)`는 전달받은 `ids` 중 `channelz.getSocket(id)`가 `null`이 아닌 항목만 `futures` 리스트에 추가한 뒤, 마지막 `zipSocketStatsWithId(ids, stats)`에서 `ids.size() != stats.size()`이면 `IllegalArgumentException`을 던진다. 5초 캐시에서 가져온 소켓 중 하나라도 직전에 연결이 끊기면 조회 전체가 실패할 수 있는 구조다. 또한 `SocketEntry.compose()`는 `remote.toString()`과 `local.toString()`이 `/127.0.0.1:12345` 형태라고 가정하고 `:` 기준으로 분리한 뒤 선두 1문자를 잘라내므로 IPv6 주소 표기나 호스트명이 붙은 `InetSocketAddress` 문자열에는 취약하다. 더불어 `InternalChannelzLookupTest`는 `SimpleInternalInstrumented`를 사용해 폴백 경로만 검증하므로, `NettyUtils.extractChannel()` 고속 경로 자체는 별도 통합 테스트 없이는 단위 테스트에서 실행되지 않는다.
 
@@ -225,5 +225,5 @@ Pinpoint Collector의 Channelz 소켓 추적 개선(PR #10428)은 내부 API를 
 
 - 연결 생성 핫 패스에 715줄짜리 `PinpointNettyServerBuilder`와 6단계 리스너·필터 체인을 심어 소켓 `logId`를 이중 저장하던 구조를 제거하고, 표준 `NettyServerBuilder`로 복귀했다.
 - 소켓 주소 탐색은 모니터링 요청 시점에 `InternalChannelz`를 조회하는 온디맨드 모델로 전환하고, `ChannelzController`, `ChannelzSocketLookup`, `ChannelzService`, `ChannelzRegistry`로 책임을 나눴다.
-- Netty 소켓 주소 조회의 Future 언래핑 비용은 38줄짜리 `io.grpc.netty.NettyUtils` 브릿지와 폴백 경로의 조합으로 최소화해, 이후 gRPC `1.49.2`에서 `1.85.1`까지 여러 차례 업그레이드되는 동안 유지보수 비용을 크게 낮췄다.
+- Netty 소켓 주소 조회의 Future 언래핑 비용은 38줄짜리 `io.grpc.netty.NettyUtils` 브릿지와 폴백 경로의 조합으로 최소화해, 직후 이어진 gRPC `1.49.2` → `1.59.0` 업그레이드(후속 `1.85.1`까지 포함) 과정에서 유지보수 비용을 크게 낮췄다.
 - 동시에 10,000건 페이지 상한, 5초 캐시 지연과 동시 종료 시의 `zipSocketStatsWithId` 길이 불일치, IPv4 문자열 파싱 가정 같은 현실적인 제약은 조회 계층의 후속 개선 지점으로 남아 있다.

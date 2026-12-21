@@ -2,10 +2,9 @@
 title: "Web과 Collector 사이를 Redis로 갈라놓기까지"
 description: "Pinpoint 실시간 조회(ATC·ATD·Echo)를 직접 연결에서 Redis Pub/Sub과 채널 추상화로 옮기며 마주한 수명 주기, 취소 전파, 전환 검증의 경계를 정리한다."
 topic: "Pinpoint APM · Redis"
-date: 2026-12-19
+date: 2023-10-15T20:20:00+09:00
 category: "기술"
 work: naver
-order: 2
 ---
 
 Pinpoint에서 실시간 활성 스레드 차트를 띄우거나 스레드 덤프를 조회할 때, 브라우저가 연결된 Web 노드와 대상 Agent의 상시 연결을 보유한 Collector 노드는 서로 다른 인스턴스인 경우가 많다. 기존 Pinpoint는 Web과 Collector를 직접 클러스터 연결로 묶고, 그 내부에 Thrift 기반 경로와 gRPC 경로를 함께 유지했다.

@@ -2,8 +2,7 @@
 title: "Flink Event Time에서 Watermark, Idleness, Allowed Lateness가 맞물리는 방식"
 description: "Pinpoint StatStreamingVer2Job의 PR #9934 변경을 출발점으로, 다중 입력 채널에서 bounded out-of-orderness watermark, idleness 전환, allowed lateness가 윈도 발행과 상태 정리 시점을 어떻게 결정하는지 추적한다."
 topic: "Pinpoint APM · Flink"
-date: 2026-12-19T18:00:00+09:00
-order: 1
+date: 2023-05-21T19:30:00+09:00
 category: 기술
 work: naver
 ---

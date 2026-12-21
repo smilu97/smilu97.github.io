@@ -315,3 +315,46 @@ test('the archive, categories, feed and sitemap cover every post', () => {
   const sitemap = read('sitemap-0.xml');
   for (const url of all) assert.ok(sitemap.includes(`${url}</loc>`), url);
 });
+
+test('non-tistory posts have unique Seoul dates and work archives sort newest-first', () => {
+  const seenDays = new Map();
+  const postDates = new Map();
+  const fmtSeoulDay = (d) =>
+    new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Seoul',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(d);
+
+  for (const file of readdirSync('src/content/posts').filter((n) => n.endsWith('.md')).sort()) {
+    const raw = readFileSync(`src/content/posts/${file}`, 'utf8');
+    const fm = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '';
+    const dateMatch = fm.match(/^date:\s*"?([^"\n]+)"?/m);
+    assert.ok(dateMatch, `Missing date in ${file}`);
+    const date = new Date(dateMatch[1].trim());
+    assert.ok(Number.isFinite(date.getTime()), `Invalid date in ${file}`);
+    const slug = file.slice(0, -3);
+    postDates.set(`/posts/${slug}/`, date.getTime());
+
+    if (!/^sourceId:/m.test(fm)) {
+      const day = fmtSeoulDay(date);
+      assert.equal(
+        seenDays.has(day),
+        false,
+        `Duplicate publication day ${day} between ${seenDays.get(day)} and ${file}`,
+      );
+      seenDays.set(day, file);
+    }
+  }
+
+  for (const workPath of ['work/bluefrog/index.html', 'work/naver/index.html']) {
+    const ordered = links(read(workPath));
+    const timestamps = ordered.map((href) => postDates.get(href));
+    assert.deepEqual(
+      timestamps,
+      [...timestamps].sort((a, b) => b - a),
+      `${workPath} should be sorted newest-first`,
+    );
+  }
+});
