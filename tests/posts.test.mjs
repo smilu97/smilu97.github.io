@@ -129,10 +129,10 @@ test('the homepage intro focuses on engineering interests and #work renders expe
       text: 'LinkedIn',
     },
     {
-      href: 'https://twitter.com/smilu97',
+      href: 'https://x.com/smilu97',
       target: '_blank',
       rel: 'noopener noreferrer',
-      text: 'Twitter',
+      text: 'X',
     },
     {
       href: 'mailto:smilup2244@gmail.com',
@@ -141,6 +141,10 @@ test('the homepage intro focuses on engineering interests and #work renders expe
       text: 'Email',
     },
   ]);
+  const introIcons = [...introContactNav.matchAll(/<svg\b[^>]*data-icon="([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(introIcons, ['github', 'linkedin', 'x', 'email']);
+  assert.ok(!introContactNav.includes('Twitter'), 'Homepage #intro should not show Twitter label');
+  assert.ok(!introContactNav.includes('twitter.com'), 'Homepage #intro should use x.com URL');
 
   const workSection = html.match(/<section id="work"[\s\S]*?<\/section>/)?.[0];
   assert.ok(workSection, 'Homepage missing #work section');
@@ -420,10 +424,10 @@ test('common footer renders verified contact links alongside site links across p
       text: 'LinkedIn ↗',
     },
     {
-      href: 'https://twitter.com/smilu97',
+      href: 'https://x.com/smilu97',
       target: '_blank',
       rel: 'noopener noreferrer',
-      text: 'Twitter ↗',
+      text: 'X ↗',
     },
     {
       href: 'mailto:smilup2244@gmail.com',
@@ -447,6 +451,10 @@ test('common footer renders verified contact links alongside site links across p
     const contactNav = footer.match(/<nav class="site-footer-contact"[\s\S]*?<\/nav>/)?.[0];
     assert.ok(contactNav, `${pagePath} footer missing .site-footer-contact`);
     assert.deepEqual(extractAnchors(contactNav), expectedContactLinks);
+    const footerIcons = [...contactNav.matchAll(/<svg\b[^>]*data-icon="([^"]+)"/g)].map((m) => m[1]);
+    assert.deepEqual(footerIcons, ['github', 'linkedin', 'x', 'email']);
+    assert.ok(!contactNav.includes('Twitter'), `${pagePath} footer should not show Twitter label`);
+    assert.ok(!contactNav.includes('twitter.com'), `${pagePath} footer should use x.com URL`);
 
     const siteNav = footer.match(/<nav class="site-footer-nav"[\s\S]*?<\/nav>/)?.[0];
     assert.ok(siteNav, `${pagePath} footer missing .site-footer-nav`);

@@ -67,6 +67,17 @@ h1, h2, h3, h4 { line-height: 1.35; letter-spacing: -.04em; text-wrap: balance; 
   padding-block: .25rem;
   white-space: nowrap;
 }
+.site-footer-contact a {
+  gap: .36rem;
+}
+.site-footer-contact a .contact-icon {
+  flex: none;
+  display: block;
+  width: 14px;
+  height: 14px;
+  color: currentColor;
+  transition: color .15s ease;
+}
 
 .intro { padding-block: clamp(2.25rem, 4vw, 3.25rem) clamp(2.5rem, 5vw, 3.5rem); }
 .intro h1 { font-size: clamp(2rem, 4vw, 2.75rem); font-weight: 760; }
@@ -96,8 +107,11 @@ h1, h2, h3, h4 { line-height: 1.35; letter-spacing: -.04em; text-wrap: balance; 
   white-space: nowrap;
   transition: border-color .15s ease, color .15s ease, background-color .15s ease;
 }
-.contact-links a svg {
+.contact-links a .contact-icon {
   flex: none;
+  display: block;
+  width: 15px;
+  height: 15px;
   color: var(--muted);
   transition: color .15s ease;
 }
@@ -106,7 +120,7 @@ h1, h2, h3, h4 { line-height: 1.35; letter-spacing: -.04em; text-wrap: balance; 
   background: #f6f9fe;
   color: var(--accent);
 }
-.contact-links a:hover svg {
+.contact-links a:hover .contact-icon {
   color: var(--accent);
 }
 .section-heading { padding-bottom: .8rem; border-bottom: 1.5px solid var(--ink); }
@@ -197,6 +211,7 @@ h1, h2, h3, h4 { line-height: 1.35; letter-spacing: -.04em; text-wrap: balance; 
   .intro p { text-wrap: pretty; }
   .contact-links { gap: .45rem; margin-top: 1.15rem; }
   .contact-links a { padding: .3rem .65rem; font-size: .84rem; }
+  .contact-links a .contact-icon { width: 14px; height: 14px; }
   .section-heading h2 { font-size: 1.125rem; }
   .entry { grid-template-columns: 1fr 21%; gap: .45rem 1rem; padding-block: 1.3rem; }
   .entry p { font-size: .93rem; }

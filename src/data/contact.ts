@@ -1,4 +1,4 @@
-export type ContactLinkId = 'github' | 'linkedin' | 'twitter' | 'email';
+export type ContactLinkId = 'github' | 'linkedin' | 'x' | 'email';
 
 export interface ContactLink {
   id: ContactLinkId;
@@ -25,9 +25,9 @@ export const CONTACT_LINKS: readonly ContactLink[] = [
     external: true,
   },
   {
-    id: 'twitter',
-    label: 'Twitter',
-    href: 'https://twitter.com/smilu97',
+    id: 'x',
+    label: 'X',
+    href: 'https://x.com/smilu97',
     external: true,
   },
   {

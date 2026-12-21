@@ -1,6 +1,7 @@
 ---
 import '@fontsource-variable/inter/wght.css';
 import '../styles/site.css';
+import ContactIcon from './ContactIcon.astro';
 import { CONTACT_LINKS } from '../data/contact';
 import { SITE_NAME, postOgImagePath, serializeJsonLd } from '../seo';
 
@@ -122,7 +123,8 @@ const analytics = /^G-[A-Z0-9]+$/.test(measurementId ?? '') ? measurementId : un
               rel={link.external ? 'noopener noreferrer' : undefined}
               title={link.title}
             >
-              {link.external ? <>{link.label} <span aria-hidden="true">↗</span></> : link.label}
+              <ContactIcon id={link.id} size={14} />
+              <span>{link.external ? <>{link.label} <span aria-hidden="true">↗</span></> : link.label}</span>
             </a>
           ))}
         </nav>

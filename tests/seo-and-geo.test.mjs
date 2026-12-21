@@ -170,7 +170,7 @@ test('homepage and static policy pages have valid JSON-LD, canonical, OG and Twi
   assert.deepEqual(person.sameAs, [
     'https://github.com/smilu97',
     'https://www.linkedin.com/in/%EC%98%81%EC%A7%84-%EA%B9%80-301144136/',
-    'https://twitter.com/smilu97',
+    'https://x.com/smilu97',
     'https://smilu97.tistory.com',
   ]);
   assert.deepEqual(person.alumniOf, [
@@ -307,7 +307,7 @@ test('every post has a markdown endpoint, alternate link, OG image, JSON-LD, and
     assert.deepEqual(article.author.sameAs, [
       'https://github.com/smilu97',
       'https://www.linkedin.com/in/%EC%98%81%EC%A7%84-%EA%B9%80-301144136/',
-      'https://twitter.com/smilu97',
+      'https://x.com/smilu97',
       'https://smilu97.tistory.com',
     ]);
     assert.ok(Array.isArray(article.keywords) && article.keywords.length > 0);
