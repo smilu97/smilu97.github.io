@@ -99,6 +99,51 @@ test('the homepage intro focuses on engineering interests and #work renders expe
   ]) {
     assert.ok(!workSection.includes(oldHref), `#work should not contain scattered link ${oldHref}`);
   }
+
+  // Verified external links on the 3 approved award items only.
+  const awardItems = [...workSection.matchAll(/<li class="award-item">[\s\S]*?<\/li>/g)].map((m) => m[0]);
+  assert.equal(awardItems.length, 6, 'Expected 6 award items in #work');
+  const extractAnchors = (fragment) =>
+    [...fragment.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map((m) => ({
+      href: m[1].match(/\bhref="([^"]+)"/)?.[1] ?? null,
+      target: m[1].match(/\btarget="([^"]+)"/)?.[1] ?? null,
+      rel: m[1].match(/\brel="([^"]+)"/)?.[1] ?? null,
+      text: stripTags(m[2]),
+    }));
+
+  assert.deepEqual(extractAnchors(awardItems[0]), [
+    {
+      href: 'https://www.etnews.com/20210916000187',
+      target: '_blank',
+      rel: 'noopener noreferrer',
+      text: '대회 기사 ↗',
+    },
+  ]);
+  assert.deepEqual(extractAnchors(awardItems[1]), []);
+  assert.deepEqual(extractAnchors(awardItems[2]), [
+    {
+      href: 'https://github.com/socc-io/bknet',
+      target: '_blank',
+      rel: 'noopener noreferrer',
+      text: '솔루션 저장소 ↗',
+    },
+  ]);
+  assert.deepEqual(extractAnchors(awardItems[3]), []);
+  assert.deepEqual(extractAnchors(awardItems[4]), [
+    {
+      href: 'https://www.futurelab.center/front/program/program-view/179',
+      target: '_blank',
+      rel: 'noopener noreferrer',
+      text: '퓨처랩 프로젝트 ↗',
+    },
+    {
+      href: 'https://github.com/socc-io/Hawki',
+      target: '_blank',
+      rel: 'noopener noreferrer',
+      text: 'Hawki 저장소 ↗',
+    },
+  ]);
+  assert.deepEqual(extractAnchors(awardItems[5]), []);
 });
 
 test('work archive pages render only posts belonging to each experience period', () => {
