@@ -17,6 +17,46 @@ test('the homepage renders the saved selection in order, with Redis first', () =
   assert.equal(html.includes('googletagmanager.com/gtag/js'), /^G-[A-Z0-9]+$/.test(measurement ?? ''));
 });
 
+test('the homepage intro focuses on engineering interests and #work renders experience, education, and awards', () => {
+  const html = read('index.html');
+  const stripTags = (fragment) => fragment.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+
+  const introSection = html.match(/<section class="intro"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(introSection, 'Homepage missing .intro section');
+  const introText = stripTags(introSection);
+  for (const product of ['Pinpoint', 'Pactrip', '팩트립', '소속']) {
+    assert.ok(!introText.includes(product), `Homepage intro should not foreground "${product}"`);
+  }
+  assert.ok(introText.includes('APM·관측성'));
+  assert.ok(introText.includes('오프라인'));
+
+  const workSection = html.match(/<section id="work"[\s\S]*?<\/section>/)?.[0];
+  assert.ok(workSection, 'Homepage missing #work section');
+  const workText = stripTags(workSection);
+  for (const product of ['Pinpoint', 'Pactrip', '팩트립', '소속']) {
+    assert.ok(!workText.includes(product), `#work visible text should not foreground "${product}"`);
+  }
+  for (const expected of [
+    '경력',
+    'Bluefrog',
+    '2024.05 — 현재',
+    'NAVER',
+    '2021.12 — 2024.05',
+    '학력',
+    '한양대학교',
+    '컴퓨터소프트웨어학과',
+    '2016.03 — 2022.02',
+    '수상 및 활동',
+    '현대모비스 알고리즘 경진대회',
+    '한양대학교 알고리즘 경진대회',
+    '네이버 AI Challenge',
+    'K-Hackathon',
+    '스마일게이트 개발자 멤버십 9기',
+  ]) {
+    assert.ok(workText.includes(expected), `#work missing expected text: "${expected}"`);
+  }
+});
+
 test('the archive, categories, feed and sitemap cover every post', () => {
   const posts = readdirSync('src/content/posts').filter(name => name.endsWith('.md'))
     .map(name => `/posts/${name.slice(0, -3)}/`);

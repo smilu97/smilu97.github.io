@@ -5,7 +5,7 @@ export type PostEntry = CollectionEntry<'posts'>;
 export const SITE_URL = 'https://smilu97.github.io';
 export const SITE_NAME = '김영진 기술 블로그 (smilu97)';
 export const SITE_DESCRIPTION =
-  '김영진의 오픈소스 APM(애플리케이션 성능 모니터링) Pinpoint와 오프라인 매장 서비스 팩트립 개발·운영 이야기입니다.';
+  '대규모 시스템의 성능 관측(APM·관측성)과 오프라인 서비스 백엔드·인프라를 다루는 소프트웨어 엔지니어 김영진의 기술 블로그와 이력입니다.';
 export const AUTHOR_NAME = '김영진';
 export const AUTHOR_ALT_NAMES = ['Youngjin Kim', 'smilu97'] as const;
 export const AUTHOR_SAME_AS = [
@@ -243,10 +243,23 @@ export function personJsonLd() {
       '@type': 'Organization',
       name: 'Bluefrog',
     },
-    alumniOf: {
-      '@type': 'Organization',
-      name: 'NAVER',
-    },
+    alumniOf: [
+      {
+        '@type': 'Organization',
+        name: 'NAVER',
+      },
+      {
+        '@type': 'CollegeOrUniversity',
+        name: '한양대학교',
+      },
+    ],
+    award: [
+      '2021 현대모비스 알고리즘 경진대회 5등',
+      '2020 한양대학교 알고리즘 경진대회 Advanced 부문 3등',
+      '2018 네이버 AI Challenge 11등',
+      '2017 K-Hackathon 우수상',
+      '2016 한양대학교 알고리즘 경진대회 Beginners 부문 1등',
+    ],
     knowsAbout: [...AUTHOR_KNOWS_ABOUT],
   };
 }
