@@ -60,7 +60,7 @@ test('the homepage intro focuses on engineering interests and #work renders expe
     '현대모비스 알고리즘 경진대회 5등상 (18~50위)',
     '한양대학교 알고리즘 경진대회',
     '네이버 AI Challenge',
-    'K-Hackathon',
+    '제5회 K-Hackathon 우수상 (한국컴퓨터정보학회장상 · See You Again)',
     '스마일게이트 개발자 멤버십 9기',
   ]) {
     assert.ok(workText.includes(expected), `#work missing expected text: "${expected}"`);
@@ -100,12 +100,12 @@ test('the homepage intro focuses on engineering interests and #work renders expe
     assert.ok(!workSection.includes(oldHref), `#work should not contain scattered link ${oldHref}`);
   }
 
-  // Verified external links on the 3 approved award items only.
+  // Verified external links on the 4 approved award items only.
   const awardItems = [...workSection.matchAll(/<li class="award-item">[\s\S]*?<\/li>/g)].map((m) => m[0]);
   assert.equal(awardItems.length, 6, 'Expected 6 award items in #work');
   const extractAnchors = (fragment) =>
     [...fragment.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map((m) => ({
-      href: m[1].match(/\bhref="([^"]+)"/)?.[1] ?? null,
+      href: (m[1].match(/\bhref="([^"]+)"/)?.[1] ?? null)?.replace(/&amp;/g, '&') ?? null,
       target: m[1].match(/\btarget="([^"]+)"/)?.[1] ?? null,
       rel: m[1].match(/\brel="([^"]+)"/)?.[1] ?? null,
       text: stripTags(m[2]),
@@ -128,7 +128,20 @@ test('the homepage intro focuses on engineering interests and #work renders expe
       text: '솔루션 저장소 ↗',
     },
   ]);
-  assert.deepEqual(extractAnchors(awardItems[3]), []);
+  assert.deepEqual(extractAnchors(awardItems[3]), [
+    {
+      href: 'https://swkorea.org/?page_id=838&nType=UFFscUh5dURZeXIzR3ZoQWxZYnd4eEdhMk9zTHlDTWhQV1NHb1BEd3lyME5NNldvUTRVTHdDRWdNVlk1Nm1id2VqVXBpSjJ1TlJoNDRHbExZSUt6d1RadHFHcm5uT1NUdDFPa004QmNjckJZYnk3SDlPOVRWTEJRS3lzZEZBdXc=',
+      target: '_blank',
+      rel: 'noopener noreferrer',
+      text: '결과 보고 ↗',
+    },
+    {
+      href: 'https://swkorea.org/wp-content/uploads/2017/09/k%ED%95%B4%EC%BB%A4%ED%86%A4%ED%95%B8%EB%93%9C%EB%B6%81-1.pdf',
+      target: '_blank',
+      rel: 'noopener noreferrer',
+      text: '결선 핸드북 ↗',
+    },
+  ]);
   assert.deepEqual(extractAnchors(awardItems[4]), [
     {
       href: 'https://www.futurelab.center/front/program/program-view/179',

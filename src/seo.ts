@@ -261,7 +261,7 @@ export function personJsonLd() {
       '2021 현대모비스 알고리즘 경진대회 5등상 (18~50위)',
       '2020 한양대학교 알고리즘 경진대회 Advanced 부문 3등',
       '2018 네이버 AI Challenge 11등',
-      '2017 K-Hackathon 우수상',
+      '2017 제5회 K-Hackathon 우수상 (한국컴퓨터정보학회장상)',
       '2016 한양대학교 알고리즘 경진대회 Beginners 부문 1등',
     ],
     knowsAbout: [...AUTHOR_KNOWS_ABOUT],
