@@ -57,7 +57,7 @@ test('the homepage intro focuses on engineering interests and #work renders expe
     '서울고등학교',
     '2013.03 — 2016.02',
     '수상 및 활동',
-    '현대모비스 알고리즘 경진대회',
+    '현대모비스 알고리즘 경진대회 5등상 (18~50위)',
     '한양대학교 알고리즘 경진대회',
     '네이버 AI Challenge',
     'K-Hackathon',

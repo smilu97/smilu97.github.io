@@ -170,6 +170,7 @@ test('homepage and static policy pages have valid JSON-LD, canonical, OG and Twi
     { '@type': 'CollegeOrUniversity', name: '한양대학교' },
     { '@type': 'HighSchool', name: '서울고등학교' },
   ]);
+  assert.ok(person.award.includes('2021 현대모비스 알고리즘 경진대회 5등상 (18~50위)'));
   assert.ok(person.knowsAbout.includes('NAVER Pinpoint'));
   assert.ok(person.knowsAbout.includes('OpenTelemetry'));
 
