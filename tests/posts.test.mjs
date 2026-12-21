@@ -54,6 +54,8 @@ test('the homepage intro focuses on engineering interests and #work renders expe
     '한양대학교',
     '컴퓨터소프트웨어학과',
     '2016.03 — 2022.02',
+    '서울고등학교',
+    '2014.03 — 2016.02',
     '수상 및 활동',
     '현대모비스 알고리즘 경진대회',
     '한양대학교 알고리즘 경진대회',
@@ -67,6 +69,11 @@ test('the homepage intro focuses on engineering interests and #work renders expe
     workText.indexOf('2024.05 — 현재') < workText.indexOf('2021.12 — 2024.05') &&
       workText.indexOf('2021.12 — 2024.05') < workText.indexOf('2020.09 — 2021.12'),
     '#work experience entries should be in reverse chronological order',
+  );
+  assert.ok(
+    workText.indexOf('2016.03 — 2022.02') < workText.indexOf('2014.03 — 2016.02') &&
+      workText.indexOf('한양대학교') < workText.indexOf('서울고등학교'),
+    '#work education entries should be in reverse chronological order',
   );
 
   // Each experience item should have at most one link pointing to its work archive page.

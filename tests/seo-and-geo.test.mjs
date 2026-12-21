@@ -165,6 +165,11 @@ test('homepage and static policy pages have valid JSON-LD, canonical, OG and Twi
   assert.equal(person.url, `${SITE}/`);
   assert.ok(person.alternateName.includes('smilu97'));
   assert.deepEqual(person.sameAs, ['https://github.com/smilu97', 'https://smilu97.tistory.com']);
+  assert.deepEqual(person.alumniOf, [
+    { '@type': 'Organization', name: 'NAVER' },
+    { '@type': 'CollegeOrUniversity', name: '한양대학교' },
+    { '@type': 'HighSchool', name: '서울고등학교' },
+  ]);
   assert.ok(person.knowsAbout.includes('NAVER Pinpoint'));
   assert.ok(person.knowsAbout.includes('OpenTelemetry'));
 
