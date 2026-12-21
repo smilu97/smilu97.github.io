@@ -29,6 +29,8 @@ test('the homepage intro focuses on engineering interests and #work renders expe
   }
   assert.ok(introText.includes('APM·관측성'));
   assert.ok(introText.includes('오프라인'));
+  assert.ok(introText.includes('소프트웨어 엔지니어입니다.'));
+  assert.ok(introText.includes('만드는 데 집중합니다.'));
 
   const workSection = html.match(/<section id="work"[\s\S]*?<\/section>/)?.[0];
   assert.ok(workSection, 'Homepage missing #work section');
@@ -40,8 +42,14 @@ test('the homepage intro focuses on engineering interests and #work renders expe
     '경력',
     'Bluefrog',
     '2024.05 — 현재',
+    '담당합니다.',
+    '정비했습니다.',
     'NAVER',
     '2021.12 — 2024.05',
+    '담당했습니다.',
+    '해결했습니다.',
+    '2020.09 — 2021.12',
+    '계약직 · Software Engineer',
     '학력',
     '한양대학교',
     '컴퓨터소프트웨어학과',
@@ -55,6 +63,11 @@ test('the homepage intro focuses on engineering interests and #work renders expe
   ]) {
     assert.ok(workText.includes(expected), `#work missing expected text: "${expected}"`);
   }
+  assert.ok(
+    workText.indexOf('2024.05 — 현재') < workText.indexOf('2021.12 — 2024.05') &&
+      workText.indexOf('2021.12 — 2024.05') < workText.indexOf('2020.09 — 2021.12'),
+    '#work experience entries should be in reverse chronological order',
+  );
 });
 
 test('the archive, categories, feed and sitemap cover every post', () => {
