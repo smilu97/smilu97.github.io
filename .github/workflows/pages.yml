@@ -119,3 +119,13 @@ jobs:
       - uses: actions/deploy-pages@v4
         id: deployment
         if: steps.current.outputs.current == 'true'
+      - uses: actions/checkout@v6
+        if: steps.current.outputs.current == 'true'
+        continue-on-error: true
+        with:
+          ref: ${{ needs.build.outputs.revision }}
+          persist-credentials: false
+      - name: Notify IndexNow
+        if: steps.current.outputs.current == 'true'
+        continue-on-error: true
+        run: node scripts/ping-indexnow.mjs

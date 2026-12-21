@@ -1,18 +1,44 @@
 ---
-import { getCollection, render } from 'astro:content';
-import { publishedDate } from '../../posts';
+import { render } from 'astro:content';
+import { getPosts, publishedDate } from '../../posts';
 import Layout from '../../components/Layout.astro';
+import {
+  articleJsonLd,
+  breadcrumbJsonLd,
+  extractKeywords,
+  getRelatedPosts,
+  postMarkdownPath,
+  postOgImagePath,
+} from '../../seo';
 
 export async function getStaticPaths() {
-  return (await getCollection('posts')).map((post) => ({ params: { id: post.id }, props: { post } }));
+  const allPosts = await getPosts();
+  return allPosts.map((post) => ({
+    params: { id: post.id },
+    props: { post, relatedPosts: getRelatedPosts(post, allPosts, 3) },
+  }));
 }
 
-const { post } = Astro.props;
+const { post, relatedPosts } = Astro.props;
 const { Content, headings } = await render(post);
 const { title, description, topic, date, sourceId, category } = post.data;
 const sections = headings.filter(({ depth }) => depth === 2);
+const keywords = extractKeywords(post);
+const jsonLd = [articleJsonLd(post), breadcrumbJsonLd(post)];
 ---
-<Layout title={`${title} · 김영진`} description={description} article date={date}>
+<Layout
+  title={`${title} · 김영진`}
+  description={description}
+  article
+  date={date}
+  ogImage={postOgImagePath(post.id)}
+  ogImageAlt={title}
+  section={topic}
+  tags={keywords}
+  markdownUrl={postMarkdownPath(post.id)}
+  markdownTitle={`${title} (Markdown)`}
+  jsonLd={jsonLd}
+>
   <article class="article">
     <header class="article-header">
       <p class="byline">{topic} <time datetime={date.toISOString()}>{publishedDate(date)}</time></p>
@@ -33,6 +59,23 @@ const sections = headings.filter(({ depth }) => depth === 2);
       <div class="prose">
         <Content />
         {sourceId && <p class="source">티스토리 원문 · smilu97.tistory.com/{sourceId}</p>}
+        {relatedPosts.length > 0 && (
+          <section class="related-posts" aria-labelledby="related-heading">
+            <h2 id="related-heading">관련 글</h2>
+            <ul class="related-list">
+              {relatedPosts.map((related) => (
+                <li class="related-item">
+                  <p class="byline">
+                    {related.data.topic}
+                    <time datetime={related.data.date.toISOString()}>{publishedDate(related.data.date)}</time>
+                  </p>
+                  <a class="related-link" href={`/posts/${related.id}/`}>{related.data.title}</a>
+                  <p class="related-desc">{related.data.description}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         <section class="post-comments" aria-labelledby="comments-heading">
           <h2 id="comments-heading">댓글</h2>
           <div class="giscus"></div>
@@ -61,6 +104,50 @@ const sections = headings.filter(({ depth }) => depth === 2);
 </Layout>
 
 <style>
+  .related-posts {
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+  .related-posts h2 {
+    margin: 0 0 1rem;
+    font-size: 1.15rem;
+  }
+  .related-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .related-item {
+    margin: 0;
+    padding-block: .95rem;
+  }
+  .related-item + .related-item {
+    margin-top: 0;
+    border-top: 1px solid var(--line);
+  }
+  .related-item .byline {
+    margin: 0 0 .25rem;
+    font-size: .82rem;
+  }
+  .related-link {
+    display: inline-block;
+    font-size: 1.02rem;
+    font-weight: 650;
+    line-height: 1.45;
+    color: var(--ink);
+    text-decoration: none;
+  }
+  .related-link:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+  .related-desc {
+    margin: .3rem 0 0;
+    font-size: .9rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
   .post-comments {
     margin-top: 3rem;
     padding-top: 1.5rem;

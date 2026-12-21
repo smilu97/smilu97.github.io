@@ -3,7 +3,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
-    "preview": "astro preview"
+    "preview": "astro preview",
+    "generate:og": "node scripts/generate-og.mjs"
   },
   "type": "module",
   "private": true,
