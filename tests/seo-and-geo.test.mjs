@@ -75,6 +75,25 @@ test('llms.txt and llms-full.txt cover every technical post and exclude daily po
   const llms = readDist('llms.txt');
   assert.ok(llms.startsWith('# 김영진 기술 블로그 (smilu97)\n'));
   assert.ok(llms.includes('> NAVER Pinpoint APM'));
+  assert.ok(llms.includes(`- 사이트: ${SITE}/`));
+  assert.ok(llms.includes('- GitHub: https://github.com/smilu97'));
+  assert.ok(
+    llms.includes('- LinkedIn: https://www.linkedin.com/in/%EC%98%81%EC%A7%84-%EA%B9%80-301144136/'),
+  );
+  assert.ok(llms.includes('- X: https://x.com/smilu97'));
+  assert.ok(llms.includes('- Email: smilup2244@gmail.com'));
+  assert.ok(llms.includes(`- RSS: ${SITE}/rss.xml`));
+  assert.ok(llms.includes(`- Sitemap: ${SITE}/sitemap-index.xml`));
+  assert.ok(llms.includes('## 경력별 아카이브'));
+  assert.ok(llms.includes(`[Bluefrog 제품팀 관련 글](${SITE}/work/bluefrog/)`));
+  assert.ok(llms.includes(`[NAVER Cloud Native Platform 관련 글](${SITE}/work/naver/)`));
+  const llmsHeaderAndWork = llms.split('## 핵심 기술 글')[0];
+  for (const privateTerm of ['Pactrip', '팩트립', '소속']) {
+    assert.ok(
+      !llmsHeaderAndWork.includes(privateTerm),
+      `llms.txt header and career archive should not include private product term "${privateTerm}"`,
+    );
+  }
   assert.ok(llms.includes('## 핵심 기술 글 (APM · 관측성 · 분산 시스템)'));
   assert.ok(llms.includes('## 백엔드 · 성능 · 데이터 정합성'));
   assert.ok(llms.includes('## 오프라인 서비스 · 도메인 설계'));
@@ -83,6 +102,13 @@ test('llms.txt and llms-full.txt cover every technical post and exclude daily po
   assert.ok(llms.includes(`${SITE}/llms-full.txt`));
 
   const llmsFull = readDist('llms-full.txt');
+  assert.ok(llmsFull.includes(`- 사이트: ${SITE}/`));
+  assert.ok(llmsFull.includes('- GitHub: https://github.com/smilu97'));
+  assert.ok(
+    llmsFull.includes('- LinkedIn: https://www.linkedin.com/in/%EC%98%81%EC%A7%84-%EA%B9%80-301144136/'),
+  );
+  assert.ok(llmsFull.includes('- X: https://x.com/smilu97'));
+  assert.ok(llmsFull.includes('- Email: smilup2244@gmail.com'));
   assert.ok(llmsFull.includes(`${SITE}/llms.txt`));
 
   for (const post of techPosts) {

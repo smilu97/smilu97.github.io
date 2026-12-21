@@ -1,4 +1,6 @@
 import type { APIRoute } from 'astro';
+import { AUTHOR_EMAIL, CONTACT_LINKS } from '../data/contact';
+import { WORK_ENTRIES } from '../data/work';
 import { getPosts } from '../posts';
 import {
   LLMS_SECTIONS,
@@ -20,15 +22,26 @@ export const GET: APIRoute = async () => {
     grouped.get(sectionId)!.push(post);
   }
 
+  const contactLines = CONTACT_LINKS.map(
+    (link) => `- ${link.label}: ${link.id === 'email' ? AUTHOR_EMAIL : link.href}`,
+  );
+
   const lines: string[] = [
     '# 김영진 기술 블로그 (smilu97)',
     '',
     '> NAVER Pinpoint APM 및 오프라인 서비스 백엔드·인프라 개발자 김영진(github.com/smilu97)의 실전 엔지니어링 기록입니다.',
     '',
     `- 사이트: ${SITE_URL}/`,
-    `- GitHub: https://github.com/smilu97`,
+    ...contactLines,
     `- RSS: ${SITE_URL}/rss.xml`,
     `- Sitemap: ${SITE_URL}/sitemap-index.xml`,
+    '',
+    '## 경력별 아카이브',
+    '',
+    ...WORK_ENTRIES.map(
+      (work) =>
+        `- [${work.title}](${SITE_URL}/work/${work.slug}/) (${work.period}): ${work.description}`,
+    ),
     '',
   ];
 
