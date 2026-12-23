@@ -25,6 +25,14 @@
 :root[data-theme='light'] { color-scheme: light; }
 :root[data-theme='dark'] { color-scheme: dark; }
 @media print { :root, :root[data-theme] { color-scheme: light; } }
+/* light-dark() only takes colors, so other per-theme values switch here. Print stays light. */
+:root { --light-display: block; --dark-display: none; --ink-filter: none; --ink-blend: normal; }
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) { --light-display: none; --dark-display: block; --ink-filter: invert(1); --ink-blend: screen; }
+}
+@media screen {
+  :root[data-theme='dark'] { --light-display: none; --dark-display: block; --ink-filter: invert(1); --ink-blend: screen; }
+}
 *, *::before, *::after { box-sizing: border-box; }
 body {
   margin: 0;
@@ -313,6 +321,10 @@ h1, h2, h3, h4 { line-height: 1.35; letter-spacing: -.04em; text-wrap: balance; 
   border-radius: 8px;
   background: white;
 }
+.prose img.only-light { display: var(--light-display); }
+.prose img.only-dark { display: var(--dark-display); }
+/* Black-on-white formulas: inverting gives white on black, and screen blending drops the black. */
+.prose img.ink { filter: var(--ink-filter); mix-blend-mode: var(--ink-blend); }
 .prose figure:not(.flow) figcaption { color: var(--muted); text-align: center; font-size: .9rem; margin-top: .4rem; }
 .gallery { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; }
 .preview a { display: flex; align-items: center; gap: 1rem; padding: 1rem; border: 1px solid var(--line); color: var(--muted); text-decoration: none; font-size: .88rem; line-height: 1.55; }

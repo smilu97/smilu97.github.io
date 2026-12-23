@@ -15,13 +15,13 @@ sourceId: 4
 BRS는 각 iteration마다 랜덤한 방향 N개를 생성해서 policy parameter를 아주 조금 움직여본다,
 
 <figure>
-<a href="/images/augmented-random-search/1.png"><img src="/images/augmented-random-search/1.png" alt="πⱼ,ₖ,₊(x) = π(θⱼ + νδₖ)(x), πⱼ,ₖ,₋(x) = π(θⱼ − νδₖ)(x)" width="495" height="34" loading="lazy"></a>
+<a href="/images/augmented-random-search/1.png"><img class="ink" src="/images/augmented-random-search/1.png" alt="πⱼ,ₖ,₊(x) = π(θⱼ + νδₖ)(x), πⱼ,ₖ,₋(x) = π(θⱼ − νδₖ)(x)" width="495" height="34" loading="lazy"></a>
 </figure>
 
 이 때, 랜덤 생성한 방향을 기존 것에 더해서 얻은 것과 빼서 얻은 것 2개의 보상을 보고 그 차이에 어떤 작은 값을 곱해서 기존 파라미터에 더해준다.
 
 <figure>
-<a href="/images/augmented-random-search/2.png"><img src="/images/augmented-random-search/2.png" alt="θⱼ₊₁ = θⱼ + (α/N) ∑ₖ₌₁ᴺ [r(πⱼ,ₖ,₊) − r(πⱼ,ₖ,₋)] δₖ" width="411" height="78" loading="lazy"></a>
+<a href="/images/augmented-random-search/2.png"><img class="ink" src="/images/augmented-random-search/2.png" alt="θⱼ₊₁ = θⱼ + (α/N) ∑ₖ₌₁ᴺ [r(πⱼ,ₖ,₊) − r(πⱼ,ₖ,₋)] δₖ" width="411" height="78" loading="lazy"></a>
 </figure>
 
 결과적으로, 해당 방향으로의 이동이 policy에 긍정적인 영향을 줄 수록 더 많이 그 방향으로 움직이게 되고, 반대로 부정적인 영향을 줄 경우 반대 방향으로 멀어지게 될 것이다.
@@ -39,7 +39,7 @@ ARS는 BRS에 두 가지 과정을 추가하는데, 하나는 state normalizatio
 BRS에서는 생성한 모든 방향들이 기존 Policy parameter를 적든 많든간에 움직이는데, ARS에서는 보상이 가장 높았던 N개의 방향들 외의 것들을 모두 무시한다.
 
 <figure>
-<a href="/images/augmented-random-search/3.png"><img src="/images/augmented-random-search/3.png" alt="δₖ를 max{r(πⱼ,ₖ,₊), r(πⱼ,ₖ,₋)} 순으로 정렬" width="463" height="26" loading="lazy"></a>
+<a href="/images/augmented-random-search/3.png"><img class="ink" src="/images/augmented-random-search/3.png" alt="δₖ를 max{r(πⱼ,ₖ,₊), r(πⱼ,ₖ,₋)} 순으로 정렬" width="463" height="26" loading="lazy"></a>
 </figure>
 
 ## Implementation

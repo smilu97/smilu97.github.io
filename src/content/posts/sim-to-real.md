@@ -51,14 +51,14 @@ Observation을 compact하게 만드는 게 sim-to-real에 도움이 된다고 �
 Action space를 설계할 때는 self-collision이 일어나지 않도록 제한하는 것이 중요한데, 이것이 action space의 valid한 영역 (self-collision이 일어나는 영역이나 관절 가동 범위를 벗어나는 영역을 제외한 곳)을 scattered, nonconvex하게 만들기 때문에 학습 난이도를 급증시킨다고 한다. 이 논문의 예시에서는 각 다리의 2개의 모터를 아래와 같이 움직였다고 한다. action으로 e, s가 각각 주어지면 theta1과 theta2를 두 관절의 목표 각도 (goal state)로 삼는다.
 
 <figure>
-<a href="/images/sim-to-real/2.png"><img src="/images/sim-to-real/2.png" alt="두 모터의 목표 각도 θ₁ = e + s, θ₂ = e − s" width="149" height="73" loading="lazy"></a>
+<a href="/images/sim-to-real/2.png"><img class="ink" src="/images/sim-to-real/2.png" alt="두 모터의 목표 각도 θ₁ = e + s, θ₂ = e − s" width="149" height="73" loading="lazy"></a>
 <figcaption>Example constraint for two motors in single leg</figcaption>
 </figure>
 
 ### Reward function
 
 <figure>
-<a href="/images/sim-to-real/3.png"><img src="/images/sim-to-real/3.png" alt="보상 r = (pₙ − pₙ₋₁) · d − wΔt |τₙ · q̇ₙ|" width="422" height="33" loading="lazy"></a>
+<a href="/images/sim-to-real/3.png"><img class="ink" src="/images/sim-to-real/3.png" alt="보상 r = (pₙ − pₙ₋₁) · d − wΔt |τₙ · q̇ₙ|" width="422" height="33" loading="lazy"></a>
 <figcaption>Reward function</figcaption>
 </figure>
 
@@ -69,7 +69,7 @@ Action space를 설계할 때는 self-collision이 일어나지 않도록 제한
 앞서 등장한 open-loop reference 라는 것을 observation (state) to action 함수에 포함시킨다.
 
 <figure>
-<a href="/images/sim-to-real/4.png"><img src="/images/sim-to-real/4.png" alt="a(t, o) = ā(t) + π(o)" width="248" height="32" loading="lazy"></a>
+<a href="/images/sim-to-real/4.png"><img class="ink" src="/images/sim-to-real/4.png" alt="a(t, o) = ā(t) + π(o)" width="248" height="32" loading="lazy"></a>
 </figure>
 
 시간에 따라 고정된 출력을 제공하는 reference를 기존의 일반적인 state to action 함수에 섞어서 사용한다.
@@ -93,7 +93,7 @@ Action space를 설계할 때는 self-collision이 일어나지 않도록 제한
 대략적으로, 랜덤 요소들을 이곳저곳에 삽입하여 Robustness를 발전시킨 policy를 학습하면 real world에서도 잘 작동할 것이라고 한다.
 
 <figure>
-<a href="/images/sim-to-real/5.png"><img src="/images/sim-to-real/5.png" alt="무작위화 범위 표. 질량 80~120%, 모터 마찰 0~0.05 Nm, 관성 50~150%, 모터 강도 80~120%, 제어 주기 3~20 ms, 지연 0~40 ms, 전압 14.0~16.8 V, 접촉 마찰 0.5~1.25, IMU 편향 −0.05~0.05 rad, IMU 잡음 표준편차 0~0.05 rad" width="460" height="270" loading="lazy"></a>
+<a href="/images/sim-to-real/5.png"><img class="ink" src="/images/sim-to-real/5.png" alt="무작위화 범위 표. 질량 80~120%, 모터 마찰 0~0.05 Nm, 관성 50~150%, 모터 강도 80~120%, 제어 주기 3~20 ms, 지연 0~40 ms, 전압 14.0~16.8 V, 접촉 마찰 0.5~1.25, IMU 편향 −0.05~0.05 rad, IMU 잡음 표준편차 0~0.05 rad" width="460" height="270" loading="lazy"></a>
 </figure>
 
 위의 표에 등장하는 것들과 같은 요소들을 uniform random하게 선택해서 바꿔가며 학습하는 것이다.

@@ -4,6 +4,7 @@ import { satteri } from '@astrojs/markdown-satteri';
 import sitemap from '@astrojs/sitemap';
 import YAML from 'yaml';
 import { mermaidPlugin } from './src/markdown/mermaid.mjs';
+import { themedImagePlugin } from './src/markdown/themed-image.mjs';
 
 const SITE = 'https://smilu97.github.io';
 const TECH_PAGE_SIZE = 8;
@@ -85,7 +86,7 @@ export default defineConfig({
     }),
   ],
   markdown: {
-    processor: satteri({ mdastPlugins: [mermaidPlugin()] }),
+    processor: satteri({ mdastPlugins: [mermaidPlugin(), themedImagePlugin()] }),
     shikiConfig: {
       themes: { light: 'github-light', dark: 'github-dark-default' },
       defaultColor: false,
