@@ -87,7 +87,7 @@ export default defineConfig({
   markdown: {
     processor: satteri({ mdastPlugins: [mermaidPlugin()] }),
     shikiConfig: {
-      themes: { light: 'github-light', dark: 'github-dark' },
+      themes: { light: 'github-light', dark: 'github-dark-default' },
       defaultColor: false,
     },
   },

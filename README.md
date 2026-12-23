@@ -30,3 +30,7 @@ GA4 표준 기능과 공개 GitHub 저장소의 표준 러너를 사용합니다
 - `flowchart`, `stateDiagram-v2`, `sequenceDiagram`, `classDiagram`, `erDiagram`, `xychart-beta`를 지원합니다. 문법 오류나 지원하지 않는 종류가 있으면 빌드가 실패합니다.
 - 색은 `src/styles/site.css`의 `--diagram-*` 변수로 바꿉니다.
 - 플러그인 코드를 고친 뒤 로컬 빌드에 반영되지 않으면 `npx astro build --force`로 콘텐츠 캐시를 비웁니다.
+
+# 라이트·다크 테마
+
+기본은 운영체제 설정을 따르고, 머리글의 버튼으로 바꾼 선택은 브라우저 `localStorage`의 `theme`에 저장합니다. 운영체제 설정과 같은 테마를 고르면 저장값을 지우고 다시 운영체제를 따릅니다. 색은 `src/styles/site.css` 맨 위의 `light-dark(라이트, 다크)` 변수에서만 정의합니다.
