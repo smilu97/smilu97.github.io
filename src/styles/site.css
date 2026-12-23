@@ -4,6 +4,13 @@
   --muted: #5d6572;
   --line: #e3e6eb;
   --accent: #245ad4;
+  --diagram-bg: white;
+  --diagram-fg: var(--ink);
+  --diagram-muted: var(--muted);
+  --diagram-line: #8a93a3;
+  --diagram-accent: var(--accent);
+  --diagram-surface: #f6f8fb;
+  --diagram-border: #c3cad6;
   --mono: ui-monospace, 'SFMono-Regular', Consolas, monospace;
   font-family: 'Inter Variable', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
 }
@@ -191,6 +198,8 @@ h1, h2, h3, h4 { line-height: 1.35; letter-spacing: -.04em; text-wrap: balance; 
 .prose :not(pre) > code { background: #f0f3f8; border-radius: 3px; padding: .12em .25em; }
 .prose pre { overflow-x: auto; margin: 1.75rem 0; padding: 1.25rem; background: #f6f8fb; color: var(--shiki-light); border-radius: 6px; line-height: 1.5; }
 .astro-code span { color: var(--shiki-light); }
+.mermaid-diagram { overflow-x: auto; -webkit-overflow-scrolling: touch; padding: 1rem; border: 1px solid var(--line); border-radius: 8px; background: var(--diagram-bg); }
+.mermaid-diagram svg { display: block; max-width: 100%; height: auto; margin-inline: auto; letter-spacing: normal; }
 .flow { margin: 2rem 0; }
 .flow figcaption { font-size: .95rem; font-weight: 650; margin-bottom: .8rem; }
 .prose .flow ol { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; padding: 0; list-style-position: inside; }
