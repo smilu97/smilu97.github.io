@@ -22,7 +22,7 @@ test('the homepage removes featured posts, orders #intro -> #work -> #writing, a
   assert.ok(section.includes('href="/rss.xml"'));
 
   const tech = links(read('posts/tech/index.html'));
-  assert.equal(tech.length, 23, 'Expected 23 technical posts');
+  assert.equal(tech.length, 25, 'Expected 25 technical posts');
 
   const page1Links = links(section);
   assert.equal(page1Links.length, 8, 'Homepage #writing should render 8 latest technical posts');
@@ -43,51 +43,67 @@ test('the homepage removes featured posts, orders #intro -> #work -> #writing, a
   assert.ok(pagination.includes('aria-current="page">1</span>'));
   assert.ok(pagination.includes('href="/page/2/">2</a>'));
   assert.ok(pagination.includes('href="/page/3/">3</a>'));
+  assert.ok(pagination.includes('href="/page/4/">4</a>'));
   assert.ok(pagination.includes('href="/page/2/" rel="next">다음 →</a>'));
 
   const measurement = process.env.PUBLIC_GA4_MEASUREMENT_ID?.trim();
   assert.equal(html.includes('googletagmanager.com/gtag/js'), /^G-[A-Z0-9]+$/.test(measurement ?? ''));
 });
 
-test('paginated /page/2/ and /page/3/ cover all 23 technical posts without duplicates and link cleanly', () => {
+test('paginated /page/2/, /page/3/, and /page/4/ cover all 25 technical posts without duplicates and link cleanly', () => {
   assert.equal(existsSync('dist/page/1/index.html'), false, '/page/1/ should not be generated');
   assert.equal(existsSync('dist/page/2/index.html'), true, '/page/2/ should be generated');
   assert.equal(existsSync('dist/page/3/index.html'), true, '/page/3/ should be generated');
-  assert.equal(existsSync('dist/page/4/index.html'), false, '/page/4/ should not exist for 23 posts');
+  assert.equal(existsSync('dist/page/4/index.html'), true, '/page/4/ should be generated');
+  assert.equal(existsSync('dist/page/5/index.html'), false, '/page/5/ should not exist for 25 posts');
 
   const tech = links(read('posts/tech/index.html'));
   const homeSection = read('index.html').match(/<section id="writing"[\s\S]*?<\/section>/)?.[0] ?? '';
   const page1 = links(homeSection);
   const page2Html = read('page/2/index.html');
   const page3Html = read('page/3/index.html');
+  const page4Html = read('page/4/index.html');
   const page2 = links(page2Html);
   const page3 = links(page3Html);
+  const page4 = links(page4Html);
 
   assert.equal(page1.length, 8);
   assert.equal(page2.length, 8);
-  assert.equal(page3.length, 7);
+  assert.equal(page3.length, 8);
+  assert.equal(page4.length, 1);
 
-  const combined = [...page1, ...page2, ...page3];
-  assert.equal(combined.length, 23);
-  assert.equal(new Set(combined).size, 23, 'Paginated pages must not duplicate posts');
+  const combined = [...page1, ...page2, ...page3, ...page4];
+  assert.equal(combined.length, 25);
+  assert.equal(new Set(combined).size, 25, 'Paginated pages must not duplicate posts');
   assert.deepEqual(combined, tech, 'Paginated pages must match latest-first tech posts order');
   assert.ok(!combined.includes('/posts/guard-ring/'), 'Paginated pages must exclude daily posts');
 
   assert.ok(page2Html.includes('<a href="/">← 홈으로</a>'));
-  assert.ok(page2Html.includes('2 / 3 페이지'));
+  assert.ok(page2Html.includes('2 / 4 페이지'));
   assert.ok(page2Html.includes('href="/#writing" rel="prev">← 이전</a>'));
   assert.ok(page2Html.includes('href="/#writing">1</a>'));
   assert.ok(page2Html.includes('aria-current="page">2</span>'));
   assert.ok(page2Html.includes('href="/page/3/">3</a>'));
+  assert.ok(page2Html.includes('href="/page/4/">4</a>'));
   assert.ok(page2Html.includes('href="/page/3/" rel="next">다음 →</a>'));
 
   assert.ok(page3Html.includes('<a href="/">← 홈으로</a>'));
-  assert.ok(page3Html.includes('3 / 3 페이지'));
+  assert.ok(page3Html.includes('3 / 4 페이지'));
   assert.ok(page3Html.includes('href="/page/2/" rel="prev">← 이전</a>'));
   assert.ok(page3Html.includes('href="/#writing">1</a>'));
   assert.ok(page3Html.includes('href="/page/2/">2</a>'));
   assert.ok(page3Html.includes('aria-current="page">3</span>'));
-  assert.ok(page3Html.includes('aria-disabled="true">다음 →</span>'));
+  assert.ok(page3Html.includes('href="/page/4/">4</a>'));
+  assert.ok(page3Html.includes('href="/page/4/" rel="next">다음 →</a>'));
+
+  assert.ok(page4Html.includes('<a href="/">← 홈으로</a>'));
+  assert.ok(page4Html.includes('4 / 4 페이지'));
+  assert.ok(page4Html.includes('href="/page/3/" rel="prev">← 이전</a>'));
+  assert.ok(page4Html.includes('href="/#writing">1</a>'));
+  assert.ok(page4Html.includes('href="/page/2/">2</a>'));
+  assert.ok(page4Html.includes('href="/page/3/">3</a>'));
+  assert.ok(page4Html.includes('aria-current="page">4</span>'));
+  assert.ok(page4Html.includes('aria-disabled="true">다음 →</span>'));
 });
 
 test('the homepage intro focuses on engineering interests and #work renders experience, education, and awards', () => {
@@ -211,7 +227,7 @@ test('the homepage intro focuses on engineering interests and #work renders expe
   assert.deepEqual(extractHrefs(experienceItems[0]), ['/work/bluefrog/']);
   assert.ok(stripTags(experienceItems[0]).includes('관련 글 10편 보기'));
   assert.deepEqual(extractHrefs(experienceItems[1]), ['/work/naver/']);
-  assert.ok(stripTags(experienceItems[1]).includes('관련 글 9편 보기'));
+  assert.ok(stripTags(experienceItems[1]).includes('관련 글 11편 보기'));
   assert.deepEqual(extractHrefs(experienceItems[2]), []);
   const earlyBluefrogSummary =
     '가맹점·정산·고객 문의를 다루는 운영 백오피스(Python·React·Electron)를 개발하고, 핵심 API 서버를 Kotlin/Spring Boot로 이관하며 공통 모듈을 분리했습니다. 구독·쿠폰 프로토타입(Spring Boot·Flutter), OAuth 인증 및 BigQuery 이용량 집계 서버, Rust·gRPC 기반 영수증 집계 프로토타입을 개발했습니다.';
@@ -346,6 +362,8 @@ test('work archive pages render only posts belonging to each experience period',
     '/posts/coupon-redemption/',
   ];
   const expectedNaver = [
+    '/posts/pinpoint-hidden-class-module-permission/',
+    '/posts/pinpoint-tomcat-method-filter/',
     '/posts/pinpoint-grpc-channelz/',
     '/posts/pinpoint-grpc-memory/',
     '/posts/pinpoint-redis-realtime/',
@@ -384,7 +402,7 @@ test('work archive pages render only posts belonging to each experience period',
     assert.ok(!stripTags(naverHtml).includes(forbidden), `/work/naver/ must not expose "${forbidden}"`);
   }
   const naverLinks = links(naverHtml);
-  assert.equal(naverLinks.length, 9);
+  assert.equal(naverLinks.length, 11);
   assert.deepEqual([...naverLinks].sort(), [...expectedNaver].sort());
 
   for (const excluded of excludedPosts) {

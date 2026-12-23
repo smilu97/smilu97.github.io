@@ -255,7 +255,8 @@ test('homepage and static policy pages have valid JSON-LD, canonical, OG and Twi
 
   for (const page of [
     { num: 2, prev: `${SITE}/`, next: `${SITE}/page/3/` },
-    { num: 3, prev: `${SITE}/page/2/`, next: null },
+    { num: 3, prev: `${SITE}/page/2/`, next: `${SITE}/page/4/` },
+    { num: 4, prev: `${SITE}/page/3/`, next: null },
   ]) {
     const url = `${SITE}/page/${page.num}/`;
     const html = readDist(`page/${page.num}/index.html`);
@@ -290,7 +291,7 @@ test('homepage and static policy pages have valid JSON-LD, canonical, OG and Twi
 
 test('every post has a markdown endpoint, alternate link, OG image, JSON-LD, and appropriate related posts', () => {
   const posts = loadPosts();
-  assert.equal(posts.length, 24);
+  assert.equal(posts.length, 26);
 
   for (const post of posts) {
     const mdPath = `posts/${post.slug}.md`;
