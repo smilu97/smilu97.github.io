@@ -291,7 +291,7 @@ test('homepage and static policy pages have valid JSON-LD, canonical, OG and Twi
 
 test('every post has a markdown endpoint, alternate link, OG image, JSON-LD, and appropriate related posts', () => {
   const posts = loadPosts();
-  assert.equal(posts.length, 26);
+  assert.equal(posts.length, 27);
 
   for (const post of posts) {
     const mdPath = `posts/${post.slug}.md`;

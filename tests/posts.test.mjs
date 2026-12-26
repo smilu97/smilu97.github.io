@@ -22,7 +22,7 @@ test('the homepage removes featured posts, orders #intro -> #work -> #writing, a
   assert.ok(section.includes('href="/rss.xml"'));
 
   const tech = links(read('posts/tech/index.html'));
-  assert.equal(tech.length, 25, 'Expected 25 technical posts');
+  assert.equal(tech.length, 26, 'Expected 26 technical posts');
 
   const page1Links = links(section);
   assert.equal(page1Links.length, 8, 'Homepage #writing should render 8 latest technical posts');
@@ -50,12 +50,12 @@ test('the homepage removes featured posts, orders #intro -> #work -> #writing, a
   assert.equal(html.includes('googletagmanager.com/gtag/js'), /^G-[A-Z0-9]+$/.test(measurement ?? ''));
 });
 
-test('paginated /page/2/, /page/3/, and /page/4/ cover all 25 technical posts without duplicates and link cleanly', () => {
+test('paginated /page/2/, /page/3/, and /page/4/ cover all 26 technical posts without duplicates and link cleanly', () => {
   assert.equal(existsSync('dist/page/1/index.html'), false, '/page/1/ should not be generated');
   assert.equal(existsSync('dist/page/2/index.html'), true, '/page/2/ should be generated');
   assert.equal(existsSync('dist/page/3/index.html'), true, '/page/3/ should be generated');
   assert.equal(existsSync('dist/page/4/index.html'), true, '/page/4/ should be generated');
-  assert.equal(existsSync('dist/page/5/index.html'), false, '/page/5/ should not exist for 25 posts');
+  assert.equal(existsSync('dist/page/5/index.html'), false, '/page/5/ should not exist for 26 posts');
 
   const tech = links(read('posts/tech/index.html'));
   const homeSection = read('index.html').match(/<section id="writing"[\s\S]*?<\/section>/)?.[0] ?? '';
@@ -70,11 +70,11 @@ test('paginated /page/2/, /page/3/, and /page/4/ cover all 25 technical posts wi
   assert.equal(page1.length, 8);
   assert.equal(page2.length, 8);
   assert.equal(page3.length, 8);
-  assert.equal(page4.length, 1);
+  assert.equal(page4.length, 2);
 
   const combined = [...page1, ...page2, ...page3, ...page4];
-  assert.equal(combined.length, 25);
-  assert.equal(new Set(combined).size, 25, 'Paginated pages must not duplicate posts');
+  assert.equal(combined.length, 26);
+  assert.equal(new Set(combined).size, 26, 'Paginated pages must not duplicate posts');
   assert.deepEqual(combined, tech, 'Paginated pages must match latest-first tech posts order');
   assert.ok(!combined.includes('/posts/guard-ring/'), 'Paginated pages must exclude daily posts');
 
